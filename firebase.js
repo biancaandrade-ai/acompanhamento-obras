@@ -8,7 +8,7 @@ import {
 } from "firebase/auth";
 import {
   doc,
-  getFirestore,
+  initializeFirestore,
   onSnapshot,
   runTransaction,
   serverTimestamp,
@@ -26,7 +26,7 @@ const firebaseConfig = {
 const EDITOR_EMAIL = "bianca.andrade@attosementes.com.br";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 const projectRef = doc(db, "projects", "secadorDashboard");
 
 let unsubscribeProject = null;
@@ -92,10 +92,15 @@ function reportSyncError(error) {
 }
 
 async function saveProjectData(revision) {
-  if (!isEditor() || !unsubscribeProject) return;
+  if (!isEditor() || !unsubscribeProject || !lastRemoteData) {
+    throw new Error("A conta autorizada ainda não está conectada ao Firestore.");
+  }
   const localData = clone(window.getProjectData());
   if (lastRemoteData && JSON.stringify(localData) === JSON.stringify(lastRemoteData)) {
-    if (revision === saveRevision) localSavePending = false;
+    if (revision === saveRevision) {
+      localSavePending = false;
+      setSyncStatus("Sincronizado", "connected");
+    }
     return;
   }
   const baseData = lastRemoteData ? clone(lastRemoteData) : null;
@@ -120,15 +125,42 @@ async function saveProjectData(revision) {
 }
 
 window.queueFirestoreSave = function() {
-  if (!isEditor() || !unsubscribeProject) return;
+  if (!isEditor()) {
+    setSyncStatus("Entre com a conta autorizada para sincronizar", "error");
+    return false;
+  }
+  if (!unsubscribeProject || !lastRemoteData) {
+    setSyncStatus("Firestore desconectado; alteração não sincronizada", "error");
+    return false;
+  }
   saveRevision++;
   const revision = saveRevision;
   localSavePending = true;
   clearTimeout(saveTimer);
+  setSyncStatus("Salvando alterações...", "loading");
   saveTimer = setTimeout(() => {
     saveTimer = null;
     saveProjectData(revision).catch(reportSyncError);
   }, 400);
+  return true;
+};
+
+window.isFirestoreWriteReady = () => isEditor() && !!unsubscribeProject && !!lastRemoteData;
+window.flushFirestoreSave = async function() {
+  if (!window.isFirestoreWriteReady()) {
+    throw new Error("O Firestore não está conectado com a conta autorizada. As alterações não foram sincronizadas.");
+  }
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  saveRevision++;
+  localSavePending = true;
+  setSyncStatus("Salvando cronograma...", "loading");
+  try {
+    await saveProjectData(saveRevision);
+  } catch (error) {
+    reportSyncError(error);
+    throw error;
+  }
 };
 
 window.startFirestoreSync = async function(initialData) {
@@ -184,11 +216,11 @@ window.stopFirestoreSync = function() {
   lastRemoteData = null;
 };
 
-window.firebaseSignIn = (email, password) =>
-  signInWithEmailAndPassword(auth, email, password);
+window.firebaseSignIn = password =>
+  signInWithEmailAndPassword(auth, EDITOR_EMAIL, password);
 window.firebaseCanEdit = isEditor;
-window.firebaseSendPasswordResetEmail = email =>
-  sendPasswordResetEmail(auth, email);
+window.firebaseSendPasswordResetEmail = () =>
+  sendPasswordResetEmail(auth, EDITOR_EMAIL);
 window.firebaseSignOut = () => signOut(auth);
 
 onAuthStateChanged(auth, user => {
