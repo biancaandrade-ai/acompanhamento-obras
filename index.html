@@ -2461,9 +2461,7 @@
                     meta.data.forEach((point, index) => {
                         const value = dataset.data[index];
                         if (!point || value === null || value === undefined || !Number.isFinite(Number(value))) return;
-                        const label = datasetIndex === 2
-                            ? `${Number(value) > 0 ? '+' : ''}${Number(value).toFixed(1)} p.p.`
-                            : `${Number(value).toFixed(1)}%`;
+                        const label = `${Number(value).toFixed(1)}%`;
                         const x = point.x;
                         const labelOffset = datasetIndex === 1 ? 14 : 12;
                         const y = Math.max(chartArea.top + 8, point.y - labelOffset);
@@ -2487,7 +2485,7 @@
                     datasets: [
                         { label: 'Planejado (%)', data: [], borderColor: '#94a3b8', backgroundColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, pointRadius: 2, fill: false, tension: 0.25 },
                         { label: 'Realizado (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 4, spanGaps: false, fill: false, tension: 0.25 },
-                        { label: 'Desvio (p.p.)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderWidth: 2, pointRadius: 4, pointStyle: 'rectRot', spanGaps: false, fill: false, tension: 0.25, yAxisID: 'deviation' }
+                        { label: 'Desvio (%)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderWidth: 2, pointRadius: 4, pointStyle: 'rectRot', spanGaps: false, fill: false, tension: 0.25, yAxisID: 'deviation' }
                     ]
                 },
                 options: {
@@ -2501,7 +2499,7 @@
                             min: -10,
                             max: 10,
                             grid: { drawOnChartArea: false },
-                            ticks: { callback: value => `${value} p.p.` }
+                            ticks: { callback: value => `${value}%` }
                         }
                     },
                     plugins: {
@@ -2509,9 +2507,7 @@
                             callbacks: {
                                 label(context) {
                                     const value = Number(context.raw);
-                                    return context.datasetIndex === 2
-                                        ? `${context.dataset.label}: ${value > 0 ? '+' : ''}${value.toFixed(1)} p.p.`
-                                        : `${context.dataset.label}: ${value.toFixed(1)}%`;
+                                    return `${context.dataset.label}: ${value.toFixed(1)}%`;
                                 }
                             }
                         }
