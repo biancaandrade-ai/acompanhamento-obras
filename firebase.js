@@ -29,6 +29,12 @@ const auth = getAuth(app);
 const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 const projectRef = doc(db, "projects", "secadorDashboard");
 
+window.loadXLSX = async function() {
+  const XLSX = await import("xlsx");
+  window.XLSX = XLSX;
+  return XLSX;
+};
+
 let unsubscribeProject = null;
 let lastRemoteData = null;
 let saveTimer = null;

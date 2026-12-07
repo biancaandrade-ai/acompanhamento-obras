@@ -10,8 +10,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <!-- Adicionar biblioteca de leitura de Excel -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         :root {
             --brand-navy: #142b40;
@@ -300,7 +298,7 @@
                 <!-- Gráfico Curva S -->
                 <div class="surface-card bg-white rounded-xl shadow-sm p-5 border border-slate-200 flex flex-col w-full">
                     <h2 class="text-lg font-bold text-slate-800 mb-2"><i class="fa-solid fa-chart-line mr-2 text-emerald-700"></i>Curva S da obra</h2>
-                    <p class="text-xs text-slate-500 mb-3">O previsto vem das datas do cronograma. O realizado mostra a posição atual; não há histórico diário de medições armazenado.</p>
+                    <p class="text-xs text-slate-500 mb-3">Planejado calculado pelas datas do cronograma; realizado e desvio usam os percentuais registrados nas abas de atualização datadas.</p>
                     <div class="relative w-full h-[320px]">
                         <canvas id="sCurveChart"></canvas>
                     </div>
@@ -352,27 +350,29 @@
     <!-- Gerenciar Cronograma Modal -->
     <div id="schedule-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto hidden z-50 fade-in border border-slate-200">
         <div class="flex justify-between items-start mb-4"><h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-file-invoice text-indigo-600 mr-2"></i> Alimentar cronograma</h3><button onclick="closeScheduleModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-        <p class="text-sm text-slate-600 mb-4">Atualize as atividades existentes. Os dados são validados antes de serem salvos e sincronizados com os demais dispositivos.</p>
+        <p class="text-sm text-slate-600 mb-4">Atualize as atividades existentes e inclua as novas que estiverem na planilha. Os dados são validados antes de serem salvos e sincronizados com os demais dispositivos. Em planilhas com abas datadas, a aba mais recente é selecionada automaticamente.</p>
         <div role="tablist" aria-label="Forma de alimentar o cronograma" class="flex border-b border-slate-200 mb-4">
-            <button id="schedule-tab-paste" type="button" role="tab" aria-selected="true" aria-controls="schedule-panel-paste" onclick="showScheduleInputTab('paste')" class="flex-1 px-3 py-2 text-sm font-semibold text-emerald-700 border-b-2 border-emerald-700">Colar do MS Project</button>
-            <button id="schedule-tab-file" type="button" role="tab" aria-selected="false" aria-controls="schedule-panel-file" onclick="showScheduleInputTab('file')" class="flex-1 px-3 py-2 text-sm font-semibold text-slate-500 border-b-2 border-transparent">Excel ou Project XML</button>
+            <button id="schedule-tab-excel" type="button" role="tab" aria-selected="true" aria-controls="schedule-panel-excel" onclick="showScheduleInputTab('excel')" class="flex-1 px-3 py-2 text-sm font-semibold text-emerald-700 border-b-2 border-emerald-700">Planilha Excel</button>
+            <button id="schedule-tab-project" type="button" role="tab" aria-selected="false" aria-controls="schedule-panel-project" onclick="showScheduleInputTab('project')" class="flex-1 px-3 py-2 text-sm font-semibold text-slate-500 border-b-2 border-transparent">MS Project</button>
         </div>
-        <section id="schedule-panel-paste" role="tabpanel" aria-labelledby="schedule-tab-paste">
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4">
-                <p class="text-xs text-slate-700 mb-2">No MS Project, copie as colunas <strong>ID, Nome da Tarefa, Duração, Início, Término e % Concluída</strong> e cole abaixo. Também aceita uma linha de cabeçalho em português ou inglês.</p>
-                <label for="schedule-paste" class="block text-xs font-semibold text-slate-700 mb-1">Atividades copiadas</label>
-                <textarea id="schedule-paste" rows="10" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="ID&#9;Nome da Tarefa&#9;Duração&#9;Início&#9;Término&#9;% Concluída"></textarea>
-                <button type="button" onclick="importPastedSchedule()" class="w-full mt-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-paste"></i> Validar e atualizar atividades</button>
-            </div>
-        </section>
-        <section id="schedule-panel-file" role="tabpanel" aria-labelledby="schedule-tab-file" class="hidden">
+        <section id="schedule-panel-excel" role="tabpanel" aria-labelledby="schedule-tab-excel">
             <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 p-4 space-y-3">
-                <p class="text-xs text-slate-700">Importe <strong>Excel (.xlsx/.xls)</strong>, CSV, texto tabulado ou XML exportado pelo MS Project. O arquivo .mpp não é lido diretamente; no Project, exporte como XML ou use copiar/colar.</p>
+                <p class="text-xs text-slate-700">Envie um cronograma Excel com <strong>Nome da Tarefa, Início, Término e % Concluída</strong>. Abas datadas formam o histórico do realizado; a mais recente (por exemplo, <strong>07.12.2026</strong>) define as datas e o avanço atuais. Com uma única aba, realizado e desvio aparecem apenas na data-base. Também reconhece o relatório semanal pelas abas <strong>Embarque e produção</strong> e <strong>Situação das Etapas</strong>.</p>
                 <input type="file" id="import-file" accept=".json,.txt,.tsv,.csv,.xls,.xlsx,.xml" class="hidden" onchange="importSchedule(event)">
-                <button type="button" onclick="document.getElementById('import-file').click()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-upload"></i> Selecionar Excel ou Project XML</button>
+                <button type="button" onclick="document.getElementById('import-file').click()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-upload"></i> Selecionar planilha Excel</button>
                 <button type="button" onclick="exportScheduleToExcel()" class="w-full bg-white hover:bg-slate-50 text-slate-800 font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 border border-slate-300"><i class="fa-solid fa-file-excel text-emerald-700"></i> Baixar modelo Excel do cronograma</button>
                 <button type="button" onclick="exportSchedule()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 border border-slate-300"><i class="fa-solid fa-download text-indigo-600"></i> Baixar backup atual (.json)</button>
-                <p class="text-[10px] text-slate-500">A duração importada será usada no cálculo; sem essa coluna, ela será estimada por dias úteis entre início e término.</p>
+                <p class="text-[10px] text-slate-500">Sem duração informada, ela será estimada por dias úteis entre início e término.</p>
+            </div>
+        </section>
+        <section id="schedule-panel-project" role="tabpanel" aria-labelledby="schedule-tab-project" class="hidden">
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
+                <p class="text-xs text-slate-700">No MS Project, exporte o cronograma em <strong>XML</strong> (Arquivo → Exportar → XML) para importar datas planejadas e % concluída. O arquivo binário <strong>.mpp não é lido diretamente</strong>. Você também pode copiar as colunas <strong>ID, Nome da Tarefa, Duração, Início, Término e % Concluída</strong> e colar abaixo.</p>
+                <input type="file" id="project-import-file" accept=".xml,.txt,.tsv" class="hidden" onchange="importSchedule(event)">
+                <button type="button" onclick="document.getElementById('project-import-file').click()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-file-arrow-up"></i> Selecionar XML do MS Project</button>
+                <label for="schedule-paste" class="block text-xs font-semibold text-slate-700">Ou cole as atividades copiadas do Project</label>
+                <textarea id="schedule-paste" rows="7" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="ID&#9;Nome da Tarefa&#9;Duração&#9;Início&#9;Término&#9;% Concluída"></textarea>
+                <button type="button" onclick="importPastedSchedule()" class="w-full bg-white hover:bg-slate-50 text-emerald-800 font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 border border-emerald-300"><i class="fa-solid fa-paste"></i> Validar e atualizar atividades</button>
             </div>
         </section>
     </div>
@@ -796,25 +796,27 @@
 
         // --- SISTEMA DE IMPORTAÇÃO E EXPORTAÇÃO ---
         window.showScheduleInputTab = function(tab) {
-            const isPaste = tab === 'paste';
-            document.getElementById('schedule-panel-paste').classList.toggle('hidden', !isPaste);
-            document.getElementById('schedule-panel-file').classList.toggle('hidden', isPaste);
-            document.getElementById('schedule-tab-paste').setAttribute('aria-selected', String(isPaste));
-            document.getElementById('schedule-tab-file').setAttribute('aria-selected', String(!isPaste));
-            document.getElementById('schedule-tab-paste').className = `flex-1 px-3 py-2 text-sm font-semibold ${isPaste ? 'text-emerald-700 border-emerald-700' : 'text-slate-500 border-transparent'} border-b-2`;
-            document.getElementById('schedule-tab-file').className = `flex-1 px-3 py-2 text-sm font-semibold ${!isPaste ? 'text-emerald-700 border-emerald-700' : 'text-slate-500 border-transparent'} border-b-2`;
+            const activeTab = tab === 'project' ? 'project' : 'excel';
+            ['excel', 'project'].forEach(tabName => {
+                const isActive = tabName === activeTab;
+                document.getElementById(`schedule-panel-${tabName}`).classList.toggle('hidden', !isActive);
+                const button = document.getElementById(`schedule-tab-${tabName}`);
+                button.setAttribute('aria-selected', String(isActive));
+                button.className = `flex-1 px-3 py-2 text-sm font-semibold ${isActive ? 'text-emerald-700 border-emerald-700' : 'text-slate-500 border-transparent'} border-b-2`;
+            });
         }
 
         window.openScheduleModal = function() {
             document.getElementById('modal-bg').classList.remove('hidden');
             document.getElementById('schedule-modal').classList.remove('hidden');
-            window.showScheduleInputTab('paste');
+            window.showScheduleInputTab('excel');
         }
 
         window.closeScheduleModal = function() {
             document.getElementById('modal-bg').classList.add('hidden');
             document.getElementById('schedule-modal').classList.add('hidden');
             document.getElementById('import-file').value = "";
+            document.getElementById('project-import-file').value = "";
             document.getElementById('schedule-paste').value = "";
         }
 
@@ -833,9 +835,13 @@
             Swal.fire('Exportado!', 'O arquivo do cronograma foi baixado com sucesso.', 'success');
         }
 
-        window.exportScheduleToExcel = function() {
-            if (!window.XLSX) {
-                Swal.fire('Erro', 'A biblioteca de planilhas não carregou. Atualize a página e tente novamente.', 'error');
+        window.exportScheduleToExcel = async function() {
+            let XLSX;
+            try {
+                XLSX = await window.loadXLSX();
+            } catch (error) {
+                console.error('Falha ao carregar biblioteca de planilhas:', error);
+                Swal.fire('Erro', 'Não foi possível carregar o suporte a planilhas. Tente novamente.', 'error');
                 return;
             }
             const rows = [['ID', 'Nome da Tarefa', 'Duração (dias úteis)', 'Início', 'Término', '% Concluída', 'Peso manual', 'Resumo']];
@@ -877,6 +883,7 @@
                 if (date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day) {
                     return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 }
+
                 return null;
             }
             match = value.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
@@ -888,6 +895,14 @@
             const date = new Date(Date.UTC(year, month - 1, day));
             if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
             return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        function getScheduleDateKey(date) {
+            return [
+                date.getFullYear(),
+                String(date.getMonth() + 1).padStart(2, '0'),
+                String(date.getDate()).padStart(2, '0')
+            ].join('-');
         }
 
         function normalizeScheduleHeader(value) {
@@ -953,16 +968,17 @@
             const aliases = {
                 id: ['id', 'id da tarefa', 'task id', 'unique id', 'uid', 'codigo', 'codigo da tarefa'],
                 name: ['nome da tarefa', 'task name', 'activity name', 'nome', 'name', 'atividade', 'task', 'tarefa'],
-                start: ['inicio', 'data de inicio', 'data inicial', 'start', 'start date'],
-                finish: ['termino', 'fim', 'data de termino', 'data final', 'finish', 'finish date', 'end'],
-                progress: ['% concluida', '% fisica concluida', 'progresso', '% complete', 'percent complete', 'percentual concluido', 'percentual concluida', 'physical percent complete', '% physical complete', '% complete physical', '% completo'],
+                start: ['inicio', 'data de inicio', 'data inicial', 'inicio previsto', 'inicio planejado', 'planned start', 'scheduled start', 'start', 'start date'],
+                finish: ['termino', 'fim', 'data de termino', 'data final', 'termino previsto', 'termino planejado', 'planned finish', 'scheduled finish', 'finish', 'finish date', 'end'],
+                progress: ['% concluida', '% fisica concluida', '% fisico concluido', 'progresso', '% complete', 'percent complete', 'percentual concluido', 'percentual concluida', 'percentual fisico concluido', 'physical percent complete', '% physical complete', '% complete physical', '% completo'],
                 duration: ['duracao', 'duration', 'duracao dias uteis', 'duration days', 'duracao original'],
                 weight: ['peso', 'peso manual', 'peso da atividade', 'weight', 'task weight'],
                 predecessors: ['predecessoras', 'predecessora', 'predecessors', 'predecessor'],
                 summary: ['resumo', 'summary', 'tarefa resumo'],
-                outline: ['nivel da estrutura de topicos', 'nivel de estrutura', 'outline level', 'outline']
+                outline: ['nivel', 'nivel da estrutura', 'nivel da estrutura de topicos', 'nivel de estrutura', 'outline level', 'outline']
             };
             const headerLimit = Math.min(rows.length, 10);
+            let incompleteHeaderFound = false;
             for (let headerIndex = 0; headerIndex < headerLimit; headerIndex++) {
                 const header = (rows[headerIndex] || []).map(normalizeScheduleHeader);
                 const columns = Object.fromEntries(Object.entries(aliases).map(([key, values]) =>
@@ -971,9 +987,13 @@
                 if (columns.name < 0) continue;
                 const missing = ['start', 'finish', 'progress'].filter(key => columns[key] < 0);
                 if (missing.length) {
-                    throw new Error('A planilha precisa ter colunas de Nome da Tarefa, Início, Término e % Concluída.');
+                    incompleteHeaderFound = true;
+                    continue;
                 }
                 return { ...columns, hasHeader: true, headerIndex };
+            }
+            if (incompleteHeaderFound) {
+                throw new Error('A planilha precisa ter colunas de Nome da Tarefa, Início, Término e % Concluída.');
             }
 
             const hasDate = (row, index) => !!parseExcelDate(row[index]);
@@ -1006,11 +1026,14 @@
 
         function normalizeScheduleTaskName(value) {
             return String(value || '')
+                .replace(/(\d+(?:[.,]\d+)?)\s*m\b/gi, (_, amount) => `${Number(amount.replace(',', '.'))}m`)
                 .normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '')
                 .toLowerCase()
                 .replace(/^\s*\d+(?:\.\d+)*\s*/, '')
-                .replace(/\belevador\b/g, 'elev')
+                .replace(/\belevadores?\b/g, 'elev')
+                .replace(/\bchumbadores?\b/g, 'chumb')
+                .replace(/\bautoportantes?\b/g, '')
                 .replace(/[^a-z0-9]+/g, ' ')
                 .trim()
                 .replace(/\s+/g, ' ');
@@ -1039,7 +1062,8 @@
                 if (!sourceName) return;
                 const sourceId = columns.id >= 0 ? String(row[columns.id] || '').trim() : '';
                 const summaryValue = columns.summary >= 0 ? normalizeScheduleHeader(row[columns.summary]) : '';
-                const outline = columns.outline >= 0 ? Number(row[columns.outline]) : NaN;
+                const outlineValue = columns.outline >= 0 ? String(row[columns.outline] ?? '').trim() : '';
+                const outline = outlineValue ? Number(outlineValue) : NaN;
                 const nextOutlineValue = columns.outline >= 0 ? activities[rowIndex + 1]?.[columns.outline] : null;
                 const nextOutline = nextOutlineValue === null || nextOutlineValue === undefined || String(nextOutlineValue).trim() === ''
                     ? NaN
@@ -1048,11 +1072,6 @@
                     (Number.isFinite(outline) && Number.isFinite(nextOutline) && outline < nextOutline) ||
                     groupNames.has(normalizeScheduleTaskName(sourceName)) ||
                     (sourceId === '0' && !targetsById.has(sourceId));
-                if (isSummary) {
-                    summaryCount++;
-                    return;
-                }
-
                 const nameKey = normalizeScheduleTaskName(sourceName);
                 let target = sourceId ? targetsById.get(sourceId) : null;
                 if (!target) {
@@ -1060,6 +1079,12 @@
                     if (matches.length > 1) throw new Error(`A atividade "${sourceName}" aparece mais de uma vez. Inclua o ID do sistema para identificar a linha.`);
                     target = matches[0];
                 }
+                const isProjectSummary = rowIndex === 0 && !target && /^(projeto|project)\b/.test(nameKey);
+                if (isSummary || isProjectSummary) {
+                    summaryCount++;
+                    return;
+                }
+
                 if (!target) throw new Error(`Linha ${columns.headerIndex + rowIndex + 2}: não encontrei a atividade "${sourceName}" no cronograma. Nenhum dado foi alterado.`);
                 if (updatedTaskIds.has(target.task.id)) throw new Error(`A atividade "${sourceName}" aparece mais de uma vez no arquivo. Nenhum dado foi alterado.`);
 
@@ -1100,6 +1125,156 @@
             return { projectData: updatedData, updatedCount, summaryCount };
         }
 
+        function getScheduleTaskMatchScore(sourceName, targetName) {
+            const normalizeTokens = value => new Set(normalizeScheduleTaskName(value)
+                .replace(/\bproj(?:eto)? 202600216\b/g, '')
+                .split(' ')
+                .filter(token => token && !['de', 'da', 'do', 'dos', 'das', 'e', 'em', 'para', 'com', 'a', 'o', 'um', 'uma', 'consilos', 'tmsa', 'mega', 'sps', 'ec17', 't', 'h'].includes(token)));
+            const sourceTokens = normalizeTokens(sourceName);
+            const targetTokens = normalizeTokens(targetName);
+            if (!sourceTokens.size || !targetTokens.size) return 0;
+            const sharedTokens = [...sourceTokens].filter(token => targetTokens.has(token)).length;
+            return sharedTokens / Math.min(sourceTokens.size, targetTokens.size);
+        }
+
+        function prepareProjectPlanImport(rows, currentData, snapshotDate) {
+            const columns = getScheduleImportColumns(rows);
+            const updatedData = JSON.parse(JSON.stringify(currentData));
+            const updatedTaskIds = new Set();
+            let currentGroup = null;
+            let updatedCount = 0;
+            let addedCount = 0;
+
+            rows.slice(columns.headerIndex + 1).forEach((row, rowIndex, activityRows) => {
+                const sourceName = String(row[columns.name] || '');
+                if (!sourceName.trim()) return;
+                const indent = (sourceName.match(/^\s*/) || [''])[0].length;
+                const nextName = String(activityRows[rowIndex + 1]?.[columns.name] || '');
+                const nextIndent = (nextName.match(/^\s*/) || [''])[0].length;
+                if (indent >= 5 && indent < 9 && nextName && nextIndent > indent) {
+                    const sectionName = normalizeScheduleTaskName(sourceName);
+                    const sectionMatches = updatedData.filter(group => {
+                        const groupName = normalizeScheduleTaskName(group.name);
+                        return sectionName.includes(groupName) || groupName.includes(sectionName);
+                    });
+                    if (sectionMatches.length === 1) {
+                        currentGroup = sectionMatches[0];
+                    } else if (sectionName.includes('interligacao')) {
+                        currentGroup = updatedData.find(group => normalizeScheduleTaskName(group.name).includes('interligacao')) || currentGroup;
+                    } else if (sectionName.includes('torres') && sectionName.includes('elev')) {
+                        currentGroup = updatedData.find(group => {
+                            const groupName = normalizeScheduleTaskName(group.name);
+                            return groupName.includes('torres') && groupName.includes('elev');
+                        }) || currentGroup;
+                    }
+                    return;
+                }
+                if (indent < 9 || (nextName && nextIndent > indent)) return;
+                if (!currentGroup) throw new Error(`Linha ${columns.headerIndex + rowIndex + 2}: não consegui identificar a frente da atividade "${sourceName.trim()}".`);
+
+                const start = parseExcelDate(row[columns.start]);
+                const finish = parseExcelDate(row[columns.finish]);
+                const progress = parseSchedulePercent(row[columns.progress]);
+                if (!start || !finish || progress === null) {
+                    throw new Error(`Linha ${columns.headerIndex + rowIndex + 2}: a atividade "${sourceName.trim()}" precisa ter início, término e percentual concluído válidos.`);
+                }
+                if (finish < start) {
+                    throw new Error(`O término da atividade "${sourceName.trim()}" é anterior ao início.`);
+                }
+
+                const durationValue = columns.duration >= 0 ? row[columns.duration] : '';
+                const duration = durationValue === null || String(durationValue).trim() === ''
+                    ? getWorkingDurationDays(start, finish)
+                    : parseScheduleDuration(durationValue);
+
+                const candidates = (currentGroup.tasks || [])
+                    .filter(task => !updatedTaskIds.has(task.id))
+                    .map(task => ({
+                        task,
+                        score: getScheduleTaskMatchScore(sourceName, task.name)
+                    }))
+                    .sort((left, right) => right.score - left.score);
+                const target = candidates[0] && candidates[0].score >= 0.6
+                    ? candidates[0].task
+                    : null;
+                let task = target;
+                if (!task) {
+                    const sourceId = columns.id >= 0 ? String(row[columns.id] || rowIndex + 1).trim() : String(rowIndex + 1);
+                    const baseId = `plan-import-${sourceId.replace(/[^a-z0-9_-]/gi, '-')}`;
+                    let id = baseId;
+                    let suffix = 2;
+                    while (updatedData.some(group => (group.tasks || []).some(existingTask => existingTask.id === id))) {
+                        id = `${baseId}-${suffix++}`;
+                    }
+                    task = {
+                        id,
+                        name: sourceName.trim(),
+                        progress,
+                        workers: 0,
+                        start,
+                        end: finish,
+                        durationDays: duration,
+                        deps: []
+                    };
+                    currentGroup.tasks.push(task);
+                    addedCount++;
+                } else {
+                    task.start = start;
+                    task.end = finish;
+                    task.durationDays = duration;
+                }
+
+                if (currentGroup.type === 'Logística') {
+                    task.arrival = finish;
+                    task.arrivalProgress = progress;
+                } else {
+                    task.progress = progress;
+                }
+                if (snapshotDate) {
+                    const snapshotKey = getScheduleDateKey(snapshotDate);
+                    const history = Array.isArray(task.progressHistory) ? task.progressHistory : [];
+                    const existingSnapshot = history.findIndex(snapshot => snapshot.date === snapshotKey);
+                    const snapshot = { date: snapshotKey, progress };
+                    if (existingSnapshot >= 0) history[existingSnapshot] = snapshot;
+                    else history.push(snapshot);
+                    history.sort((left, right) => left.date.localeCompare(right.date));
+                    task.progressHistory = history;
+                }
+                updatedTaskIds.add(task.id);
+                updatedCount++;
+            });
+
+            if (!updatedCount) {
+                throw new Error('Não encontrei atividades correspondentes na planilha mais recente.');
+            }
+            return { projectData: updatedData, updatedCount, addedCount };
+        }
+
+        function getScheduleSheets(workbook, XLSX) {
+            const scheduleSheets = (workbook.SheetNames || []).map(name => {
+                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[name], {
+                    header: 1,
+                    raw: true,
+                    defval: '',
+                    blankrows: false
+                });
+                try {
+                    getScheduleImportColumns(rows);
+                } catch {
+                    return null;
+                }
+                const match = name.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+                const date = match
+                    ? new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]))
+                    : null;
+                return { name, rows, date };
+            }).filter(Boolean);
+
+            const datedSheets = scheduleSheets.filter(sheet => sheet.date && !Number.isNaN(sheet.date.getTime()));
+            if (datedSheets.length) return datedSheets.sort((left, right) => left.date - right.date);
+            return scheduleSheets.length ? [scheduleSheets[scheduleSheets.length - 1]] : [];
+        }
+
         function parseTabDelimitedSchedule(text) {
             const rows = String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\n|\r/)
                 .filter(line => line.trim())
@@ -1131,6 +1306,189 @@
             return rows;
         }
 
+        const reportTagTaskIds = {
+            'PLACA CHUMB': ['1.3.1'],
+            'SIP1': ['1.3.2'],
+            'AEP1': ['1.3.3'],
+            'PSR4': ['1.3.4'],
+            'TRP6': ['1.3.5'],
+            'TRP7': ['1.3.6'],
+            'TRP8': ['1.3.7'],
+            'CTP7': ['1.3.8'],
+            'CTP4': ['1.3.9'],
+            'CTP5': ['1.3.10'],
+            'CTP6': ['1.3.11'],
+            'PSR2': ['1.3.12'],
+            'TRP3': ['1.3.13'],
+            'TRP4': ['1.3.14'],
+            'CTP2': ['1.3.15'],
+            'PSR1': ['1.3.16'],
+            'TRP1': ['1.3.17', '1.3.18'],
+            'TRP2': ['1.3.19'],
+            'CTP1': ['1.3.20'],
+            'OUTROS': ['1.3.21'],
+            'TRM2': ['1.3.22'],
+            'TRM1': ['1.3.23'],
+            'ELV1': ['1.3.24'],
+            'ELV3': ['1.3.25'],
+            'ELV2': ['1.3.26'],
+            'PSR3': ['1.3.27'],
+            'TRP5': ['1.3.28'],
+            'CTP3': ['1.3.29'],
+            'ACS': ['1.3.30'],
+            'ACESS': ['1.3.30'],
+            'KIT_PIN': [],
+            'PRÉ-MONT': []
+        };
+
+        function findReportTarget(currentData, tag, edt, description) {
+            const targets = currentData.flatMap((group, groupIndex) =>
+                (group.tasks || []).map((task, taskIndex) => ({ groupIndex, taskIndex, task, group }))
+            );
+            const cleanTag = String(tag || '').trim().toUpperCase();
+            const cleanDescription = normalizeScheduleTaskName(description);
+            const candidates = reportTagTaskIds[cleanTag] || [];
+            let targetIds = candidates;
+
+            if (cleanTag === 'TRP1' && cleanDescription.includes('5250')) targetIds = ['1.3.18'];
+            if (cleanTag === 'TRP1' && cleanDescription.includes('3000')) targetIds = ['1.3.17'];
+            if (cleanTag === 'ELV1') targetIds = ['1.3.24'];
+            if (cleanTag === 'ELV3') targetIds = ['1.3.25'];
+            if (cleanTag === 'ELV2') targetIds = ['1.3.26'];
+            if (cleanTag === 'TRM1') targetIds = ['1.3.23'];
+            if (cleanTag === 'TRM2') targetIds = ['1.3.22'];
+
+            if (targetIds.length) {
+                const id = targetIds.find(candidate => targets.some(target => target.task.id === candidate));
+                if (id) return targets.find(target => target.task.id === id);
+            }
+
+            if (cleanDescription) {
+                const exactDescriptionMatches = targets.filter(target => {
+                    const targetName = normalizeScheduleTaskName(target.task.name);
+                    return targetName.includes(cleanDescription) || cleanDescription.includes(targetName);
+                });
+                if (exactDescriptionMatches.length === 1) return exactDescriptionMatches[0];
+            }
+            return null;
+        }
+
+        function prepareReportWorkbook(workbook, currentData, XLSX) {
+            const names = workbook.SheetNames || [];
+            const productionName = names.find(name => normalizeScheduleHeader(name).includes('embarque') && normalizeScheduleHeader(name).includes('producao'));
+            const situationName = names.find(name => normalizeScheduleHeader(name).includes('situacao') && normalizeScheduleHeader(name).includes('etapas'));
+            if (!productionName && !situationName) {
+                throw new Error('Esta planilha não contém as abas esperadas "Embarque e produção" e "Situação das Etapas".');
+            }
+
+            const updatedData = JSON.parse(JSON.stringify(currentData));
+            let equipmentCount = 0;
+            let scheduleCount = 0;
+            const unmatched = [];
+
+            if (productionName) {
+                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[productionName], { header: 1, raw: true, defval: '', blankrows: false });
+                rows.forEach(row => {
+                    const edt = String(row[0] ?? '').trim();
+                    const tag = String(row[1] ?? '').trim();
+                    const description = String(row[2] ?? '').trim();
+                    const produced = typeof row[4] === 'number' ? Math.round(row[4] * 100) : parseSchedulePercent(row[4]);
+                    const shipped = typeof row[6] === 'number' ? Math.round(row[6] * 100) : parseSchedulePercent(row[6]);
+                    const status = String(row[7] ?? '').trim();
+                    if (!tag || !description || produced === null || shipped === null) return;
+
+                    const target = findReportTarget(updatedData, tag, edt, description);
+                    if (!target) {
+                        unmatched.push(`${tag} - ${description}`);
+                        return;
+                    }
+                    const task = updatedData[target.groupIndex].tasks[target.taskIndex];
+                    task.edt = edt || task.edt;
+                    task.tag = tag;
+                    task.equipmentDescription = description;
+                    task.productionProgress = produced;
+                    task.shippingProgress = shipped;
+                    task.equipmentStatus = status;
+                    task.progress = produced;
+                    if (target.group.type === 'Logística') {
+                        task.arrivalProgress = shipped;
+                        task.arrival = task.arrival || task.end;
+                    }
+                    equipmentCount++;
+                });
+            }
+
+            if (situationName) {
+                const rows = XLSX.utils.sheet_to_json(workbook.Sheets[situationName], { header: 1, raw: true, defval: '', blankrows: false });
+                rows.slice(3).forEach(row => {
+                    const phase = String(row[1] ?? '').trim();
+                    const edt = String(row[2] ?? '').trim();
+                    const tag = String(row[3] ?? '').trim();
+                    const description = String(row[4] ?? '').trim();
+                    if (!tag || tag === '-' || !description) return;
+
+                    const target = findReportTarget(updatedData, tag, edt, description);
+                    if (!target) return;
+                    const task = updatedData[target.groupIndex].tasks[target.taskIndex];
+                    const start = parseExcelDate(row[5]);
+                    const finish = parseExcelDate(row[6]);
+                    const mountedValue = row[7];
+                    let mounted = null;
+                    if (typeof mountedValue === 'number') mounted = Math.round(mountedValue * 100);
+                    else if (mountedValue !== null && mountedValue !== undefined && String(mountedValue).trim() && String(mountedValue).trim() !== '-') {
+                        mounted = parseSchedulePercent(mountedValue);
+                    }
+
+                    task.phase = phase;
+                    task.edt = edt !== '-' ? edt : (task.edt || '');
+                    task.tag = tag;
+                    task.equipmentDescription = task.equipmentDescription || description;
+                    task.scheduleStatus = String(row[8] ?? '').trim();
+                    task.photoStatus = String(row[9] ?? '').trim();
+                    if (start) task.start = start;
+                    if (finish) {
+                        task.end = finish;
+                        if (target.group.type === 'Logística') task.arrival = finish;
+                    }
+                    if (mounted !== null) {
+                        task.mountedProgress = mounted;
+                        if (target.group.type !== 'Logística') task.progress = mounted;
+                    }
+                    scheduleCount++;
+                });
+            }
+
+            if (!equipmentCount && !scheduleCount) {
+                throw new Error('Não encontrei linhas válidas nas abas da planilha.');
+            }
+            return { projectData: updatedData, equipmentCount, scheduleCount, unmatched };
+        }
+
+        async function applyReportWorkbook(workbook, XLSX) {
+            try {
+                if (!window.isFirestoreWriteReady || !window.isFirestoreWriteReady()) {
+                    throw new Error('Entre com a conta autorizada e aguarde o Firestore conectar antes de importar.');
+                }
+                const result = prepareReportWorkbook(workbook, projectData, XLSX);
+                projectData = result.projectData;
+                saveToLocal();
+                renderTasks();
+                await window.flushFirestoreSave();
+                closeScheduleModal();
+                const unmatchedText = result.unmatched.length
+                    ? `<br><span class="text-xs text-amber-700">Itens sem atividade correspondente: ${result.unmatched.length}</span>`
+                    : '';
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Relatório sincronizado!',
+                    html: `${result.equipmentCount} registros de produção/embarque e ${result.scheduleCount} registros de etapas atualizados.${unmatchedText}`
+                });
+            } catch (error) {
+                console.error('Falha ao importar relatório semanal:', error);
+                Swal.fire('Relatório não sincronizado', error.message || 'Não foi possível processar a planilha.', 'error');
+            }
+        }
+
         function decodeScheduleText(buffer) {
             const bytes = new Uint8Array(buffer);
             if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
@@ -1145,7 +1503,7 @@
             return new TextDecoder('utf-8').decode(bytes);
         }
 
-        async function applyScheduleRows(rows) {
+        async function applyScheduleRows(rows, sourceLabel = '', unmatchedCount = 0) {
             try {
                 if (!window.isFirestoreWriteReady || !window.isFirestoreWriteReady()) {
                     throw new Error('Entre com a conta autorizada e aguarde o Firestore conectar antes de importar.');
@@ -1156,9 +1514,33 @@
                 renderTasks();
                 await window.flushFirestoreSave();
                 closeScheduleModal();
-                Swal.fire('Cronograma sincronizado!', `${result.updatedCount} atividades atualizadas; ${result.summaryCount} linhas de resumo ignoradas.`, 'success');
+                const sourceText = sourceLabel ? `Aba "${sourceLabel}": ` : '';
+                const unmatchedText = unmatchedCount ? ` ${unmatchedCount} atividades sem correspondência foram ignoradas.` : '';
+                Swal.fire('Cronograma sincronizado!', `${sourceText}${result.updatedCount} atividades atualizadas; ${result.summaryCount} linhas de resumo ignoradas.${unmatchedText}`, 'success');
             } catch (error) {
                 console.error('Falha ao importar cronograma:', error);
+                Swal.fire('Cronograma não sincronizado', error.message || 'Não foi possível validar ou salvar o cronograma.', 'error');
+            }
+        }
+
+        async function applyProjectPlanData(result, sheetName, snapshotCount) {
+            try {
+                if (!window.isFirestoreWriteReady || !window.isFirestoreWriteReady()) {
+                    throw new Error('Entre com a conta autorizada e aguarde o Firestore conectar antes de importar.');
+                }
+                projectData = result.projectData;
+                saveToLocal();
+                renderTasks();
+                await window.flushFirestoreSave();
+                closeScheduleModal();
+                const updatedExistingCount = result.updatedCount - result.addedCount;
+                Swal.fire(
+                    'Cronograma sincronizado!',
+                    `${snapshotCount > 1 ? `${snapshotCount} medições históricas foram importadas. ` : ''}Aba mais recente "${sheetName}": ${updatedExistingCount} atividades atualizadas e ${result.addedCount} novas atividades incluídas.`,
+                    'success'
+                );
+            } catch (error) {
+                console.error('Falha ao importar cronograma Excel do MS Project:', error);
                 Swal.fire('Cronograma não sincronizado', error.message || 'Não foi possível validar ou salvar o cronograma.', 'error');
             }
         }
@@ -1206,18 +1588,44 @@
                 };
                 reader.readAsText(file);
             } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
-                if (!window.XLSX) {
-                    Swal.fire('Erro', 'A biblioteca de planilhas não carregou. Atualize a página e tente novamente.', 'error');
+                if (!window.loadXLSX) {
+                    Swal.fire('Erro', 'O suporte a planilhas não foi inicializado. Recarregue a página e tente novamente.', 'error');
                     event.target.value = '';
                     return;
                 }
                 Swal.fire({ title: 'Lendo planilha...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
-                reader.onload = function(e) {
+                reader.onload = async function(e) {
                     try {
+                        const XLSX = await window.loadXLSX();
                         const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-                        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: false });
-                        applyScheduleRows(rows);
+                        const normalizedNames = workbook.SheetNames.map(normalizeScheduleHeader);
+                        const isReportWorkbook = normalizedNames.some(name => name.includes('embarque') && name.includes('producao')) &&
+                            normalizedNames.some(name => name.includes('situacao') && name.includes('etapas'));
+                        if (isReportWorkbook) {
+                            await applyReportWorkbook(workbook, XLSX);
+                        } else {
+                            const scheduleSheets = getScheduleSheets(workbook, XLSX);
+                            if (!scheduleSheets.length) {
+                                throw new Error('Não encontrei uma aba com Nome da Tarefa, Início, Término e % Concluída.');
+                            }
+                            const scheduleSheet = scheduleSheets[scheduleSheets.length - 1];
+                            const headers = (scheduleSheet.rows[getScheduleImportColumns(scheduleSheet.rows).headerIndex] || [])
+                                .map(normalizeScheduleHeader);
+                            if (headers.includes('modo da tarefa') && headers.includes('predecessoras')) {
+                                const projectImport = scheduleSheets.reduce((result, sheet) => {
+                                    const snapshotDate = sheet.date || BASE_DATE;
+                                    const next = prepareProjectPlanImport(sheet.rows, result.projectData, snapshotDate);
+                                    return {
+                                        projectData: next.projectData,
+                                        updatedCount: next.updatedCount,
+                                        addedCount: result.addedCount + next.addedCount
+                                    };
+                                }, { projectData: projectData, updatedCount: 0, addedCount: 0 });
+                                await applyProjectPlanData(projectImport, scheduleSheet.name, scheduleSheets.length);
+                            } else {
+                                await applyScheduleRows(scheduleSheet.rows, scheduleSheet.name);
+                            }
+                        }
                     } catch (error) {
                         console.error('Falha ao ler planilha:', error);
                         Swal.fire('Erro', error.message || 'Falha ao processar a planilha.', 'error');
@@ -1504,13 +1912,8 @@
         function getExpectedProgress(task, dateObj) {
             if (!task.start) return 0;
             const current = dateObj.getTime();
-            if (task.arrival) {
-                const arrival = new Date(`${task.arrival}T23:59:59`).getTime();
-                return Number.isFinite(arrival) && current >= arrival ? 100 : 0;
-            }
-
             const startValue = parseExcelDate(task.start);
-            const finishValue = parseExcelDate(task.end || task.start);
+            const finishValue = parseExcelDate(task.arrival || task.end || task.start);
             if (!startValue || !finishValue) return 0;
 
             const start = new Date(`${startValue}T00:00:00`).getTime();
@@ -1552,10 +1955,16 @@
             return Number.isFinite(parsed) ? parsed : 0;
         }
 
-        function getTaskProgressStatus(task, parentType, reportDate = BASE_DATE) {
+        function getTaskProgressStatus(task, parentType, reportDate = BASE_DATE, progressSnapshotDate = null) {
             const discipline = normalizeDisciplineName(getTaskType(task, parentType));
             const planned = getExpectedProgress(task, reportDate);
-            const realized = parseProgressValue(discipline === 'Logística' ? task.arrivalProgress : task.progress);
+            const snapshotKey = progressSnapshotDate ? getScheduleDateKey(progressSnapshotDate) : null;
+            const snapshot = snapshotKey && Array.isArray(task.progressHistory)
+                ? task.progressHistory.find(item => item.date === snapshotKey)
+                : null;
+            const realized = parseProgressValue(snapshot
+                ? snapshot.progress
+                : (progressSnapshotDate ? 0 : (discipline === 'Logística' ? task.arrivalProgress : task.progress)));
             const variance = realized - planned;
             return { planned, realized, variance, delayed: variance < -0.005 };
         }
@@ -1595,7 +2004,7 @@
             return basisWeights.map(weight => (weight / basisTotal) * groupWeight);
         }
 
-        function calculateProgressTotals(data, reportDate = BASE_DATE) {
+        function calculateProgressTotals(data, reportDate = BASE_DATE, progressSnapshotDate = null) {
             const result = {
                 overall: {
                     totalWeight: 0,
@@ -1616,7 +2025,7 @@
                 tasks.forEach((task, taskIndex) => {
                     const discipline = normalizeDisciplineName(getTaskType(task, group.type));
                     const weight = taskWeights[taskIndex];
-                    const { realized, planned, variance, delayed } = getTaskProgressStatus(task, group.type, reportDate);
+                    const { realized, planned, variance, delayed } = getTaskProgressStatus(task, group.type, reportDate, progressSnapshotDate);
                     const totals = result.byDiscipline[discipline] || (result.byDiscipline[discipline] = {
                         totalWeight: 0,
                         realizedWeighted: 0,
@@ -2038,6 +2447,37 @@
             }
         }
 
+        const curveValueLabelsPlugin = {
+            id: 'curveValueLabels',
+            afterDatasetsDraw(chart) {
+                const { ctx, chartArea } = chart;
+                ctx.save();
+                ctx.font = '600 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                chart.data.datasets.forEach((dataset, datasetIndex) => {
+                    const meta = chart.getDatasetMeta(datasetIndex);
+                    meta.data.forEach((point, index) => {
+                        const value = dataset.data[index];
+                        if (!point || value === null || value === undefined || !Number.isFinite(Number(value))) return;
+                        const label = datasetIndex === 2
+                            ? `${Number(value) > 0 ? '+' : ''}${Number(value).toFixed(1)} p.p.`
+                            : `${Number(value).toFixed(1)}%`;
+                        const x = point.x;
+                        const labelOffset = datasetIndex === 1 ? 14 : 12;
+                        const y = Math.max(chartArea.top + 8, point.y - labelOffset);
+                        const width = ctx.measureText(label).width + 8;
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                        ctx.fillRect(x - width / 2, y - 7, width, 14);
+                        ctx.fillStyle = dataset.borderColor;
+                        ctx.fillText(label, x, y);
+                    });
+                });
+                ctx.restore();
+            }
+        };
+
         function initChart() {
             const ctx = document.getElementById('sCurveChart').getContext('2d');
             sCurveChart = new Chart(ctx, {
@@ -2045,15 +2485,39 @@
                 data: {
                     labels: [],
                     datasets: [
-                        { label: 'Previsto (%)', data: [], borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, fill: false, tension: 0.25 },
-                        { label: 'Realizado na data-base (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 6, showLine: false }
+                        { label: 'Planejado (%)', data: [], borderColor: '#94a3b8', backgroundColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, pointRadius: 2, fill: false, tension: 0.25 },
+                        { label: 'Realizado (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 4, spanGaps: false, fill: false, tension: 0.25 },
+                        { label: 'Desvio (p.p.)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderWidth: 2, pointRadius: 4, pointStyle: 'rectRot', spanGaps: false, fill: false, tension: 0.25, yAxisID: 'deviation' }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: { y: { min: 0, max: 100, ticks: { callback: value => `${value}%` } } }
-                }
+                    scales: {
+                        y: { min: 0, max: 100, ticks: { callback: value => `${value}%` } },
+                        deviation: {
+                            type: 'linear',
+                            position: 'right',
+                            min: -10,
+                            max: 10,
+                            grid: { drawOnChartArea: false },
+                            ticks: { callback: value => `${value} p.p.` }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label(context) {
+                                    const value = Number(context.raw);
+                                    return context.datasetIndex === 2
+                                        ? `${context.dataset.label}: ${value > 0 ? '+' : ''}${value.toFixed(1)} p.p.`
+                                        : `${context.dataset.label}: ${value.toFixed(1)}%`;
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [curveValueLabelsPlugin]
             });
             updateChart();
         }
@@ -2070,23 +2534,56 @@
             const lastTimestamp = Math.max(latest.getTime(), BASE_DATE.getTime());
             const firstMonth = new Date(new Date(firstTimestamp).getFullYear(), new Date(firstTimestamp).getMonth(), 1);
             const lastMonth = new Date(new Date(lastTimestamp).getFullYear(), new Date(lastTimestamp).getMonth(), 1);
+            const snapshotDates = [...new Set(tasks.flatMap(task =>
+                (Array.isArray(task.progressHistory) ? task.progressHistory : [])
+                    .map(snapshot => parseExcelDate(snapshot.date))
+                    .filter(Boolean)
+            ))].sort();
+            const pointDates = new Map();
+            const addDate = (date, isSnapshot) => {
+                const key = getScheduleDateKey(date);
+                const current = pointDates.get(key) || { date, isSnapshot: false };
+                current.isSnapshot = current.isSnapshot || isSnapshot;
+                pointDates.set(key, current);
+            };
+
+            addDate(new Date(firstTimestamp), false);
+            addDate(new Date(lastTimestamp), false);
+            addDate(BASE_DATE, false);
+            for (const month = new Date(firstMonth); month <= lastMonth; month.setMonth(month.getMonth() + 1)) {
+                addDate(new Date(month.getFullYear(), month.getMonth() + 1, 0, 12), false);
+            }
+            snapshotDates.forEach(value => addDate(new Date(`${value}T12:00:00`), true));
+
+            const points = [...pointDates.entries()].sort((left, right) => left[0].localeCompare(right[0]));
             const labels = [];
             const planned = [];
             const actual = [];
+            const deviation = [];
+            const deviations = [];
+            const hasHistory = snapshotDates.length > 0;
 
-            for (const month = new Date(firstMonth); month <= lastMonth; month.setMonth(month.getMonth() + 1)) {
-                const isCurrentMonth = month.getFullYear() === BASE_DATE.getFullYear() && month.getMonth() === BASE_DATE.getMonth();
-                const cutoff = isCurrentMonth
-                    ? BASE_DATE
-                    : new Date(month.getFullYear(), month.getMonth() + 1, 0, 23, 59, 59, 999);
-                const totals = calculateProgressTotals(projectData, cutoff).overall;
-                labels.push(isCurrentMonth
-                    ? `${month.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' })} · ${BASE_DATE.getDate()}`
-                    : month.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }));
-                planned.push(getWeightedPercent(totals, 'plannedWeighted'));
-                actual.push(isCurrentMonth ? getWeightedPercent(totals, 'realizedWeighted') : null);
-            }
-            return { labels, planned, actual };
+            points.forEach(([dateKey, point]) => {
+                const date = point.date;
+                const totals = calculateProgressTotals(projectData, date, point.isSnapshot ? date : null).overall;
+                const plannedProgress = getWeightedPercent(totals, 'plannedWeighted');
+                const actualProgress = point.isSnapshot
+                    ? getWeightedPercent(calculateProgressTotals(projectData, date, date).overall, 'realizedWeighted')
+                    : (!hasHistory && dateKey === getScheduleDateKey(BASE_DATE)
+                        ? getWeightedPercent(totals, 'realizedWeighted')
+                        : null);
+                labels.push(point.isSnapshot
+                    ? date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+                    : date.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }));
+                planned.push(plannedProgress);
+                actual.push(actualProgress);
+                const currentDeviation = actualProgress === null ? null : actualProgress - plannedProgress;
+                deviation.push(currentDeviation);
+                if (currentDeviation !== null) deviations.push(Math.abs(currentDeviation));
+            });
+            const maxDeviation = deviations.length ? Math.max(...deviations) : 0;
+            const deviationRange = Math.max(10, Math.min(100, Math.ceil(maxDeviation * 1.25)));
+            return { labels, planned, actual, deviation, deviationRange };
         }
 
         function updateChart() {
@@ -2095,6 +2592,9 @@
             sCurveChart.data.labels = curve.labels;
             sCurveChart.data.datasets[0].data = curve.planned;
             sCurveChart.data.datasets[1].data = curve.actual;
+            sCurveChart.data.datasets[2].data = curve.deviation;
+            sCurveChart.options.scales.deviation.min = -curve.deviationRange;
+            sCurveChart.options.scales.deviation.max = curve.deviationRange;
             sCurveChart.update('none');
         }
 
