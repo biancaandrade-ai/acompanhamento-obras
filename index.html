@@ -434,13 +434,22 @@
             <legend class="block text-xs font-semibold text-slate-700 mb-2">Disciplinas</legend>
             <label class="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-2"><input type="checkbox" id="mural-all-disciplines" checked onchange="selectAllMuralDisciplines(this.checked)" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Todas as disciplinas</label>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-700">
-                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Civil" checked onchange="updateMuralAllDisciplinesState()"> Civil</label>
-                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Mecânica" checked onchange="updateMuralAllDisciplinesState()"> Mecânica</label>
-                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Elétrica" checked onchange="updateMuralAllDisciplinesState()"> Elétrica</label>
-                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Automação" checked onchange="updateMuralAllDisciplinesState()"> Automação</label>
-                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Pneumática" checked onchange="updateMuralAllDisciplinesState()"> Pneumática</label>
-                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Logística" checked onchange="updateMuralAllDisciplinesState()"> Logística</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Civil" checked onchange="updateMuralAllDisciplinesState(); renderMuralActivityChoices()"> Civil</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Mecânica" checked onchange="updateMuralAllDisciplinesState(); renderMuralActivityChoices()"> Mecânica</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Elétrica" checked onchange="updateMuralAllDisciplinesState(); renderMuralActivityChoices()"> Elétrica</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Automação" checked onchange="updateMuralAllDisciplinesState(); renderMuralActivityChoices()"> Automação</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Pneumática" checked onchange="updateMuralAllDisciplinesState(); renderMuralActivityChoices()"> Pneumática</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Logística" checked onchange="updateMuralAllDisciplinesState(); renderMuralActivityChoices()"> Logística</label>
             </div>
+        </fieldset>
+        <fieldset class="mb-4" id="mural-task-filter-fieldset">
+            <legend class="block text-xs font-semibold text-slate-700 mb-2">Atividades e equipamentos</legend>
+            <input type="search" id="mural-task-search" oninput="renderMuralActivityChoices()" placeholder="Filtrar por código ou nome..." class="w-full mb-2 border border-slate-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <label class="flex items-center gap-2 text-sm font-semibold text-slate-800"><input type="checkbox" id="mural-all-tasks" checked onchange="selectAllMuralTasks(this.checked)" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Todos os itens</label>
+                <button type="button" onclick="renderMuralActivityChoices()" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900">Atualizar lista</button>
+            </div>
+            <div id="mural-task-list" class="max-h-48 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100 bg-slate-50"></div>
         </fieldset>
         <button onclick="generateAndPrintMural()" class="w-full bg-indigo-600 text-white font-semibold rounded-lg px-4 py-2 hover:bg-indigo-700 transition-colors">Gerar e Imprimir</button>
     </div>
@@ -538,36 +547,36 @@
             {
                 id: "1.3", name: "1.3 EMBARQUE DOS EQUIPAMENTOS", type: "Logística", weight: 15, 
                 tasks: [
-                    { id: "1.3.1", name: "1.3.1 Bases - Placa/chumbadores ancoragem", progress: 0, workers: 0, start: "2026-10-23", end: "2026-10-23", arrival: "2026-10-23", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.2", name: "1.3.2 Silo Pulmão - Silo elevado fundo conico", progress: 0, workers: 0, start: "2026-10-23", end: "2026-10-30", arrival: "2026-10-30", arrivalProgress: 100, deps: [] },
-                    { id: "1.3.3", name: "1.3.3 Silo Pulmão - Funil + aeracao 18%", progress: 0, workers: 0, start: "2026-10-23", end: "2026-10-30", arrival: "2026-10-30", arrivalProgress: 100, deps: [] },
-                    { id: "1.3.4", name: "1.3.4 Passarela 4 - Pass fech 4500 x 38000", progress: 0, workers: 0, start: "2026-10-30", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 70, deps: [] },
-                    { id: "1.3.5", name: "1.3.5 Passarela 4 - Torre 1000 x 2830 x 17m (A)", progress: 0, workers: 0, start: "2026-10-30", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.6", name: "1.3.6 Passarela 4 - Torre 1000 x 2830 x 17m (B)", progress: 0, workers: 0, start: "2026-10-30", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.7", name: "1.3.7 Passarela 4 - Torre 1000 x 2830 x 17m (C)", progress: 0, workers: 0, start: "2026-10-30", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.8", name: "1.3.8 Passarela 4 - Correia transp ct24 36m (CT7)", progress: 0, workers: 0, start: "2026-11-06", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.9", name: "1.3.9 Silo Pulmão - Correia transp ct24 09m (sp1)", progress: 0, workers: 0, start: "2026-11-16", end: "2026-11-27", arrival: "2026-11-27", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.10", name: "1.3.10 Silo Pulmão - Correia transp ct24 15m (sp1)", progress: 0, workers: 0, start: "2026-11-16", end: "2026-11-27", arrival: "2026-11-27", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.11", name: "1.3.11 Secador - Correia transp ct24 08m (sec)", progress: 0, workers: 0, start: "2026-11-16", end: "2026-11-27", arrival: "2026-11-27", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.12", name: "1.3.12 Passarela 2 - Pass ab 1870 x 15000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.13", name: "1.3.13 Passarela 2 - Torre 1000 x 2000 x 7.1m (A)", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.14", name: "1.3.14 Passarela 2 - Torre 1000 x 2000 x 7.1m (B)", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.15", name: "1.3.15 Passarela 2 - Correia transp ct24 19m (CT2)", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.16", name: "1.3.16 Passarela 1 - Pass ab 3700 x 15000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.17", name: "1.3.17 Passarela 1 - Torre 1000 x 3000 x 6000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.18", name: "1.3.18 Passarela 1 - Torre 1000 x 5250 x 8000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.19", name: "1.3.19 Passarela 1 - Torre 500 x 2350 x 8000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.20", name: "1.3.20 Passarela 1 - Correia transp ct24 10m (CT1)", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.21", name: "1.3.21 Trippers - Lote pecas carro despejo fixo", progress: 0, workers: 0, start: "2026-12-07", end: "2026-12-10", arrival: "2026-12-10", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.22", name: "1.3.22 Torres Auto/Elev. - Torre met 5.0m x 41m", progress: 0, workers: 0, start: "2026-12-07", end: "2026-12-18", arrival: "2026-12-18", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.23", name: "1.3.23 Torres Auto/Elev. - Torre met 2.5m x 39m", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.24", name: "1.3.24 Torres Auto/Elev. - Elev. caneca 120t/h 39m", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.25", name: "1.3.25 Torres Auto/Elev. - Elev. caneca 80t 30m", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.26", name: "1.3.26 Torres Auto/Elev. - Elev. caneca 80t 41m", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.27", name: "1.3.27 Passarela 3 - Pass ab 3600 x 11500", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.28", name: "1.3.28 Passarela 3 - Torre 1000 x 1700 x 5000", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.29", name: "1.3.29 Passarela 3 - Correia transp ct24 06.5m (CT3)", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
-                    { id: "1.3.30", name: "1.3.30 Interligação - Lote de tubulação", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] }
+                    { id: "1.3.1", code: "PLACA CHUMB", name: "1.3.1 Bases - Placa/chumbadores ancoragem", progress: 0, workers: 0, start: "2026-10-23", end: "2026-10-23", arrival: "2026-10-23", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.2", code: "SIP1", name: "1.3.2 Silo Pulmão - Silo elevado fundo conico", progress: 0, workers: 0, start: "2026-10-23", end: "2026-10-30", arrival: "2026-10-30", arrivalProgress: 100, deps: [] },
+                    { id: "1.3.3", code: "AEP1", name: "1.3.3 Silo Pulmão - Funil + aeracao 18%", progress: 0, workers: 0, start: "2026-10-23", end: "2026-10-30", arrival: "2026-10-30", arrivalProgress: 100, deps: [] },
+                    { id: "1.3.4", code: "PSR4", name: "1.3.4 Passarela 4 - Pass fech 4500 x 38000", progress: 0, workers: 0, start: "2026-10-30", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 70, deps: [] },
+                    { id: "1.3.5", code: "TRP6", name: "1.3.5 Passarela 4 - Torre 1000 x 2830 x 17m (A)", progress: 0, workers: 0, start: "2026-10-30", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.6", code: "TRP7", name: "1.3.6 Passarela 4 - Torre 1000 x 2830 x 17m (B)", progress: 0, workers: 0, start: "2026-10-30", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.7", code: "TRP8", name: "1.3.7 Passarela 4 - Torre 1000 x 2830 x 17m (C)", progress: 0, workers: 0, start: "2026-10-30", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.8", code: "CTP7", name: "1.3.8 Passarela 4 - Correia transp ct24 36m (CT7)", progress: 0, workers: 0, start: "2026-11-06", end: "2026-11-19", arrival: "2026-11-19", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.9", code: "CTP4", name: "1.3.9 Silo Pulmão - Correia transp ct24 09m (sp1)", progress: 0, workers: 0, start: "2026-11-16", end: "2026-11-27", arrival: "2026-11-27", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.10", code: "CTP5", name: "1.3.10 Silo Pulmão - Correia transp ct24 15m (sp1)", progress: 0, workers: 0, start: "2026-11-16", end: "2026-11-27", arrival: "2026-11-27", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.11", code: "CTP6", name: "1.3.11 Secador - Correia transp ct24 08m (sec)", progress: 0, workers: 0, start: "2026-11-16", end: "2026-11-27", arrival: "2026-11-27", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.12", code: "PSR2", name: "1.3.12 Passarela 2 - Pass ab 1870 x 15000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.13", code: "TRP3", name: "1.3.13 Passarela 2 - Torre 1000 x 2000 x 7.1m (A)", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.14", code: "TRP4", name: "1.3.14 Passarela 2 - Torre 1000 x 2000 x 7.1m (B)", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.15", code: "CTP2", name: "1.3.15 Passarela 2 - Correia transp ct24 19m (CT2)", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.16", code: "PSR1", name: "1.3.16 Passarela 1 - Pass ab 3700 x 15000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.17", code: "TRP1", name: "1.3.17 Passarela 1 - Torre 1000 x 3000 x 6000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.18", code: "TRP1", name: "1.3.18 Passarela 1 - Torre 1000 x 5250 x 8000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.19", code: "TRP2", name: "1.3.19 Passarela 1 - Torre 500 x 2350 x 8000", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.20", code: "CTP1", name: "1.3.20 Passarela 1 - Correia transp ct24 10m (CT1)", progress: 0, workers: 0, start: "2026-11-30", end: "2026-12-11", arrival: "2026-12-11", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.21", code: "OUTROS", name: "1.3.21 Trippers - Lote pecas carro despejo fixo", progress: 0, workers: 0, start: "2026-12-07", end: "2026-12-10", arrival: "2026-12-10", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.22", code: "TRM2", name: "1.3.22 Torres Auto/Elev. - Torre met 5.0m x 41m", progress: 0, workers: 0, start: "2026-12-07", end: "2026-12-18", arrival: "2026-12-18", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.23", code: "TRM1", name: "1.3.23 Torres Auto/Elev. - Torre met 2.5m x 39m", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.24", code: "ELV1", name: "1.3.24 Torres Auto/Elev. - Elev. caneca 120t/h 39m", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.25", code: "ELV3", name: "1.3.25 Torres Auto/Elev. - Elev. caneca 80t 30m", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.26", code: "ELV2", name: "1.3.26 Torres Auto/Elev. - Elev. caneca 80t 41m", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.27", code: "PSR3", name: "1.3.27 Passarela 3 - Pass ab 3600 x 11500", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.28", code: "TRP5", name: "1.3.28 Passarela 3 - Torre 1000 x 1700 x 5000", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.29", code: "CTP3", name: "1.3.29 Passarela 3 - Correia transp ct24 06.5m (CT3)", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] },
+                    { id: "1.3.30", code: "ACS", name: "1.3.30 Interligação - Lote de tubulação", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-15", arrival: "2027-01-15", arrivalProgress: 0, deps: [] }
                 ]
             },
             {
@@ -593,9 +602,9 @@
                     { id: "1.5.1", name: "1.5.1 Separação dos Materiais", progress: 70, workers: 0, start: "2026-11-05", end: "2026-11-06", deps: [] },
                     { id: "1.5.2", name: "1.5.2 Pré - montagem torres, passarela 4 e ct7", progress: 0, workers: 0, start: "2026-11-09", end: "2026-11-30", deps: ["1.5.1"] },
                     { id: "1.5.3", name: "1.5.3 Pass fech 4500 x 38000", progress: 0, workers: 0, start: "2026-12-01", end: "2026-12-07", deps: ["1.5.2"] },
-                    { id: "1.5.4", name: "1.5.4 Torre 1000 x 2830 x 17m (A)", progress: 0, workers: 0, start: "2026-12-01", end: "2026-12-07", deps: ["1.5.2"] },
-                    { id: "1.5.5", name: "1.5.5 Torre 1000 x 2830 x 17m (B)", progress: 0, workers: 0, start: "2026-12-01", end: "2026-12-07", deps: ["1.5.2"] },
-                    { id: "1.5.6", name: "1.5.6 Torre 1000 x 2830 x 17m (C)", progress: 0, workers: 0, start: "2026-12-01", end: "2026-12-07", deps: ["1.5.2"] },
+                    { id: "1.5.4", code: "TRP6", name: "1.5.4 Torre 1000 x 2830 x 17m (A)", progress: 0, workers: 0, start: "2026-12-01", end: "2026-12-07", deps: ["1.5.2"] },
+                    { id: "1.5.5", code: "TRP7", name: "1.5.5 Torre 1000 x 2830 x 17m (B)", progress: 0, workers: 0, start: "2026-12-01", end: "2026-12-07", deps: ["1.5.2"] },
+                    { id: "1.5.6", code: "TRP8", name: "1.5.6 Torre 1000 x 2830 x 17m (C)", progress: 0, workers: 0, start: "2026-12-01", end: "2026-12-07", deps: ["1.5.2"] },
                     { id: "1.5.7", name: "1.5.7 Correia transp conv ct24 36.0 m", progress: 0, workers: 0, start: "2026-12-01", end: "2026-12-07", deps: ["1.5.3"] },
                     { id: "1.5.8", name: "1.5.8 Montagem Elétrica barramento pass. 4", type: "Elétrica", progress: 0, workers: 0, start: "2026-12-08", end: "2026-12-16", deps: ["1.5.3"] },
                     { id: "1.5.9", name: "1.5.9 Montagem Elétrica Correia ct24 36.0m", type: "Elétrica", progress: 0, workers: 0, start: "2026-12-08", end: "2026-12-16", deps: ["1.5.7"] },
@@ -609,8 +618,8 @@
                     { id: "1.6.1", name: "1.6.1 Separação dos Materiais", progress: 0, workers: 0, start: "2026-12-03", end: "2026-12-04", deps: [] },
                     { id: "1.6.2", name: "1.6.2 Pré-montagem torres, passarela 2", progress: 0, workers: 0, start: "2026-12-07", end: "2026-12-11", deps: ["1.6.1"] },
                     { id: "1.6.3", name: "1.6.3 Pass ab 1870 x 15000", progress: 0, workers: 0, start: "2026-12-14", end: "2026-12-18", deps: ["1.6.2"] },
-                    { id: "1.6.4", name: "1.6.4 Torre 1000 x 2000 x 7.1 m (A)", progress: 0, workers: 0, start: "2026-12-14", end: "2026-12-18", deps: ["1.6.2"] },
-                    { id: "1.6.5", name: "1.6.5 Torre 1000 x 2000 x 7.1 m (B)", progress: 0, workers: 0, start: "2026-12-14", end: "2026-12-18", deps: ["1.6.2"] },
+                    { id: "1.6.4", code: "TRP3", name: "1.6.4 Torre 1000 x 2000 x 7.1 m (A)", progress: 0, workers: 0, start: "2026-12-14", end: "2026-12-18", deps: ["1.6.2"] },
+                    { id: "1.6.5", code: "TRP4", name: "1.6.5 Torre 1000 x 2000 x 7.1 m (B)", progress: 0, workers: 0, start: "2026-12-14", end: "2026-12-18", deps: ["1.6.2"] },
                     { id: "1.6.6", name: "1.6.6 Correia transp conv ct24 19.0 m", progress: 0, workers: 0, start: "2026-12-14", end: "2027-01-12", deps: ["1.6.3"] },
                     { id: "1.6.7", name: "1.6.7 Montagem Elétrica barramento - Fase 1", type: "Elétrica", progress: 0, workers: 0, start: "2026-12-18", end: "2027-01-01", deps: ["1.6.3"] },
                     { id: "1.6.8", name: "1.6.8 Montagem Elétrica Correia ct24 19.0 m", type: "Elétrica", progress: 0, workers: 0, start: "2027-01-12", end: "2027-01-20", deps: ["1.6.6"] },
@@ -634,9 +643,9 @@
                     { id: "1.8.1", name: "1.8.1 Separação dos Materiais", progress: 0, workers: 0, start: "2026-12-11", end: "2026-12-12", deps: [] },
                     { id: "1.8.2", name: "1.8.2 Pré - montagem", progress: 0, workers: 0, start: "2026-12-14", end: "2026-12-18", deps: ["1.8.1"] },
                     { id: "1.8.3", name: "1.8.3 Pass ab 3700 x 15000", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-11", deps: ["1.8.2"] },
-                    { id: "1.8.4", name: "1.8.4 Torre 1000 x 3000 x 6000", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-11", deps: ["1.8.2"] },
-                    { id: "1.8.5", name: "1.8.5 Torre 1000 x 5250 x 8000", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-11", deps: ["1.8.2"] },
-                    { id: "1.8.6", name: "1.8.6 Torre 500 x 2350 x 8000", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-11", deps: ["1.8.2"] },
+                    { id: "1.8.4", code: "TRP1", name: "1.8.4 Torre 1000 x 3000 x 6000", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-11", deps: ["1.8.2"] },
+                    { id: "1.8.5", code: "TRP1", name: "1.8.5 Torre 1000 x 5250 x 8000", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-11", deps: ["1.8.2"] },
+                    { id: "1.8.6", code: "TRP2", name: "1.8.6 Torre 500 x 2350 x 8000", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-11", deps: ["1.8.2"] },
                     { id: "1.8.7", name: "1.8.7 Correia transp conv ct24 10.0 m", progress: 0, workers: 0, start: "2027-01-05", end: "2027-01-11", deps: ["1.8.3"] },
                     { id: "1.8.8", name: "1.8.8 Montagem Elétrica barramento", type: "Elétrica", progress: 0, workers: 0, start: "2027-01-12", end: "2027-01-20", deps: ["1.8.3"] },
                     { id: "1.8.9", name: "1.8.9 Montagem Elétrica Correia ct24 10.0 m", type: "Elétrica", progress: 0, workers: 0, start: "2027-01-12", end: "2027-01-20", deps: ["1.8.7"] },
@@ -648,8 +657,8 @@
                 tasks: [
                     { id: "1.9.1", name: "1.9.1 Separação dos Materiais", progress: 0, workers: 0, start: "2027-01-04", end: "2027-01-05", deps: [] },
                     { id: "1.9.2", name: "1.9.2 Pré-montagem torres + elevadores", progress: 0, workers: 0, start: "2027-01-06", end: "2027-02-02", deps: ["1.9.1"] },
-                    { id: "1.9.3", name: "1.9.3 Torre met 2.5m x 3.0m x 39m", progress: 0, workers: 0, start: "2027-02-03", end: "2027-02-05", deps: ["1.9.2"] },
-                    { id: "1.9.4", name: "1.9.4 Torre met 5.0m x 5.0m x 41m", progress: 0, workers: 0, start: "2027-02-03", end: "2027-02-05", deps: ["1.9.2"] },
+                    { id: "1.9.3", code: "TRM1", name: "1.9.3 Torre met 2.5m x 3.0m x 39m", progress: 0, workers: 0, start: "2027-02-03", end: "2027-02-05", deps: ["1.9.2"] },
+                    { id: "1.9.4", code: "TRM2", name: "1.9.4 Torre met 5.0m x 5.0m x 41m", progress: 0, workers: 0, start: "2027-02-03", end: "2027-02-05", deps: ["1.9.2"] },
                     { id: "1.9.5", name: "1.9.5 Elevador caneca 120t/h 39.0m", progress: 0, workers: 0, start: "2027-02-03", end: "2027-02-05", deps: ["1.9.3"] },
                     { id: "1.9.6", name: "1.9.6 Elevador caneca 80t/h 30.0m", progress: 0, workers: 0, start: "2027-02-03", end: "2027-02-05", deps: ["1.9.3", "1.9.4"] },
                     { id: "1.9.7", name: "1.9.7 Elevador caneca 80t/h 41.0m", progress: 0, workers: 0, start: "2027-02-03", end: "2027-02-05", deps: ["1.9.4"] },
@@ -666,7 +675,7 @@
                     { id: "1.10.1", name: "1.10.1 Separação dos Materiais", progress: 0, workers: 0, start: "2027-01-18", end: "2027-01-19", deps: [] },
                     { id: "1.10.2", name: "1.10.2 Pré-montagem torre, passarela 3 e ct3", progress: 0, workers: 0, start: "2027-01-20", end: "2027-02-02", deps: ["1.10.1"] },
                     { id: "1.10.3", name: "1.10.3 Pass ab 3600 x 11500", progress: 0, workers: 0, start: "2027-02-04", end: "2027-02-10", deps: ["1.10.2"] },
-                    { id: "1.10.4", name: "1.10.4 Torre 1000 x 1700 x 5000", progress: 0, workers: 0, start: "2027-02-04", end: "2027-02-10", deps: ["1.10.2"] },
+                    { id: "1.10.4", code: "TRP5", name: "1.10.4 Torre 1000 x 1700 x 5000", progress: 0, workers: 0, start: "2027-02-04", end: "2027-02-10", deps: ["1.10.2"] },
                     { id: "1.10.5", name: "1.10.5 Correia transp conv ct24 06.5m", progress: 0, workers: 0, start: "2027-02-04", end: "2027-02-10", deps: ["1.10.3"] },
                     { id: "1.10.6", name: "1.10.6 Programação Automação Silo e Equip.", type: "Automação", progress: 0, workers: 0, start: "2026-11-03", end: "2027-02-19", deps: [] },
                     { id: "1.10.7", name: "1.10.7 Montagem Elétrica barramento", type: "Elétrica", progress: 0, workers: 0, start: "2027-02-11", end: "2027-02-19", deps: ["1.10.3"] },
@@ -1454,7 +1463,13 @@
 
         function canonicalizeEquipmentData(data) {
             if (!Array.isArray(data)) return data;
-            const tagByTaskId = {};
+            const tagByTaskId = {
+                '1.5.4': 'TRP6', '1.5.5': 'TRP7', '1.5.6': 'TRP8',
+                '1.6.4': 'TRP3', '1.6.5': 'TRP4',
+                '1.8.4': 'TRP1', '1.8.5': 'TRP1', '1.8.6': 'TRP2',
+                '1.9.3': 'TRM1', '1.9.4': 'TRM2',
+                '1.10.4': 'TRP5'
+            };
             Object.entries(reportTagTaskIds).forEach(([tag, taskIds]) => {
                 (taskIds || []).forEach(taskId => {
                     if (!tagByTaskId[taskId]) tagByTaskId[taskId] = tag;
@@ -1871,6 +1886,7 @@
         window.selectAllMuralDisciplines = function(checked) {
             document.querySelectorAll('.mural-discipline').forEach(input => { input.checked = checked; });
             document.getElementById('mural-all-disciplines').checked = checked;
+            if (typeof window.renderMuralActivityChoices === 'function') window.renderMuralActivityChoices();
         }
         window.updateMuralAllDisciplinesState = function() {
             const disciplines = Array.from(document.querySelectorAll('.mural-discipline'));
@@ -1890,6 +1906,47 @@
                 !document.getElementById('mural-include-task-table').checked
             );
         }
+        window.renderMuralActivityChoices = function() {
+            const list = document.getElementById('mural-task-list');
+            const search = document.getElementById('mural-task-search')?.value.trim().toLowerCase() || '';
+            const existingInputs = Array.from(document.querySelectorAll('.mural-task'));
+            const hasExistingSelection = existingInputs.length > 0;
+            const existingSelection = new Set(existingInputs.filter(input => input.checked).map(input => input.value));
+            const selectedDisciplines = new Set(Array.from(document.querySelectorAll('.mural-discipline:checked'), input => input.value));
+            const items = [];
+            projectData.forEach(group => {
+                (group.tasks || []).forEach(task => {
+                    const discipline = normalizeDisciplineName(getTaskType(task, group.type));
+                    if (!selectedDisciplines.has(discipline)) return;
+                    const code = getTaskDisplayCode(task);
+                    const text = `${code || ''} ${task.name || ''}`.toLowerCase();
+                    if (search && !text.includes(search)) return;
+                    items.push({ task, discipline, code });
+                });
+            });
+            items.sort((left, right) => {
+                const leftCode = left.code || left.task.id || '';
+                const rightCode = right.code || right.task.id || '';
+                return leftCode.localeCompare(rightCode, 'pt-BR', { numeric: true });
+            });
+            list.innerHTML = items.length
+                ? items.map(({ task, discipline, code }) =>
+                    `<label class="flex items-start gap-2 p-2 text-xs text-slate-700 bg-white hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" class="mural-task mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" value="${escapeHtml(task.id)}" ${!hasExistingSelection || existingSelection.has(String(task.id)) ? 'checked' : ''} onchange="updateMuralAllTasksState()">
+                        <span class="min-w-0"><span class="font-bold text-slate-800">${escapeHtml(code || task.id)}</span><span class="block text-slate-600 truncate">${escapeHtml(task.name)}</span><span class="text-[9px] uppercase text-slate-400">${escapeHtml(discipline)}</span></span>
+                    </label>`
+                ).join('')
+                : '<div class="p-4 text-center text-xs text-slate-400">Nenhuma atividade encontrada.</div>';
+            const visibleInputs = Array.from(document.querySelectorAll('.mural-task'));
+            document.getElementById('mural-all-tasks').checked = visibleInputs.length > 0 && visibleInputs.every(input => input.checked);
+        }
+        window.selectAllMuralTasks = function(checked) {
+            document.querySelectorAll('.mural-task').forEach(input => { input.checked = checked; });
+        }
+        window.updateMuralAllTasksState = function() {
+            const tasks = Array.from(document.querySelectorAll('.mural-task'));
+            document.getElementById('mural-all-tasks').checked = tasks.length > 0 && tasks.every(input => input.checked);
+        }
         window.openMuralModal = function(startDateValue = '', endDateValue = '') {
             document.getElementById('modal-bg').classList.remove('hidden');
             document.getElementById('mural-modal').classList.remove('hidden');
@@ -1899,6 +1956,9 @@
             window.selectAllMuralDisciplines(true);
             window.selectAllMuralColumns(true);
             window.toggleMuralTableColumns();
+            document.getElementById('mural-task-search').value = '';
+            document.getElementById('mural-task-list').innerHTML = '';
+            window.renderMuralActivityChoices();
         }
         window.closeMuralModal = function() {
             if(document.getElementById('login-modal').classList.contains('hidden') && document.getElementById('photo-modal').classList.contains('hidden') && document.getElementById('details-modal').classList.contains('hidden') && document.getElementById('schedule-modal').classList.contains('hidden') && document.getElementById('notify-modal').classList.contains('hidden')) {
@@ -1922,7 +1982,9 @@
             if (needsPeriod && (!startDateVal || !endDateVal)) { errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Preencha as datas.'; errorMsg.classList.remove('hidden'); return; }
             const selectedDisciplines = new Set(Array.from(document.querySelectorAll('.mural-discipline:checked'), input => input.value));
             const selectedColumns = Array.from(document.querySelectorAll('.mural-column:checked'), input => input.value);
+            const selectedTaskIds = new Set(Array.from(document.querySelectorAll('.mural-task:checked'), input => input.value));
             if (needsPeriod && !selectedDisciplines.size) { errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Selecione ao menos uma disciplina ou "Todas as disciplinas".'; errorMsg.classList.remove('hidden'); return; }
+            if (needsPeriod && !selectedTaskIds.size) { errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Selecione ao menos uma atividade/equipamento ou "Todos os itens".'; errorMsg.classList.remove('hidden'); return; }
             if (includeTaskTable && !selectedColumns.length) { errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Selecione ao menos uma coluna para a tabela.'; errorMsg.classList.remove('hidden'); return; }
             const startDate = needsPeriod ? new Date(startDateVal + 'T00:00:00').getTime() : 0;
             const endDate = needsPeriod ? new Date(endDateVal + 'T23:59:59').getTime() : 0;
@@ -1973,6 +2035,7 @@
                 const tasks = Array.isArray(group.tasks) ? group.tasks : [];
                 const taskWeights = getTaskDurationWeights(group);
                 tasks.forEach((task, taskIndex) => {
+                    if (!selectedTaskIds.has(String(task.id))) return;
                     const discipline = normalizeDisciplineName(getTaskType(task, group.type));
                     if (!selectedDisciplines.has(discipline)) return;
                     const tStart = new Date(task.start + "T00:00:00").getTime();
