@@ -291,6 +291,9 @@
                             <div id="date-filter-results" class="flex-1 overflow-y-auto space-y-2 pr-1 pb-2">
                                 <div class="text-center py-6 text-slate-400 text-xs font-medium"><i class="fa-solid fa-calendar-day block text-3xl mb-3 opacity-50"></i>Selecione as datas acima<br>para filtrar o cronograma.</div>
                             </div>
+                            <button onclick="openMuralModal(document.getElementById('filter-start-date').value, document.getElementById('filter-end-date').value)" class="mt-2 w-full bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded text-xs font-bold transition-colors">
+                                <i class="fa-solid fa-print mr-1"></i> Selecionar itens para impressão
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -298,7 +301,7 @@
                 <!-- Gráfico Curva S -->
                 <div class="surface-card bg-white rounded-xl shadow-sm p-5 border border-slate-200 flex flex-col w-full">
                     <h2 class="text-lg font-bold text-slate-800 mb-2"><i class="fa-solid fa-chart-line mr-2 text-emerald-700"></i>Curva S da obra</h2>
-                    <p class="text-xs text-slate-500 mb-3">Planejado calculado pelas datas do cronograma; realizado e desvio usam os percentuais registrados nas abas de atualização datadas.</p>
+                    <p class="text-xs text-slate-500 mb-3">Exibe somente três linhas globais: planejado, realizado e desvio (realizado menos planejado). Os avanços são ponderados pela duração das atividades; o desvio é mostrado em pontos percentuais.</p>
                     <div class="relative w-full h-[320px]">
                         <canvas id="sCurveChart"></canvas>
                     </div>
@@ -357,7 +360,7 @@
         </div>
         <section id="schedule-panel-excel" role="tabpanel" aria-labelledby="schedule-tab-excel">
             <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 p-4 space-y-3">
-                <p class="text-xs text-slate-700">Envie um cronograma Excel com <strong>Nome da Tarefa, Início, Término e % Concluída</strong>. Abas datadas formam o histórico do realizado; a mais recente (por exemplo, <strong>07.12.2026</strong>) define as datas e o avanço atuais. Com uma única aba, realizado e desvio aparecem apenas na data-base. Também reconhece o relatório semanal pelas abas <strong>Embarque e produção</strong> e <strong>Situação das Etapas</strong>.</p>
+                <p class="text-xs text-slate-700">Envie um cronograma Excel com <strong>Nome da Tarefa, Início, Término e % Concluída</strong>. Abas datadas formam o histórico do realizado; a mais recente (por exemplo, <strong>07.12.2026</strong> ou <strong>2026-12-07</strong>) define as datas e o avanço atuais e atualiza nomes de equipamentos com correspondência segura. As datas das atividades podem estar no formato DD/MM/AAAA ou DD.MM.AAAA. Com uma única aba, realizado e desvio aparecem apenas na data-base. Também reconhece o relatório semanal pelas abas <strong>Embarque e produção</strong> e <strong>Situação das Etapas</strong>.</p>
                 <input type="file" id="import-file" accept=".json,.txt,.tsv,.csv,.xls,.xlsx,.xml" class="hidden" onchange="importSchedule(event)">
                 <button type="button" onclick="document.getElementById('import-file').click()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-upload"></i> Selecionar planilha Excel</button>
                 <button type="button" onclick="exportScheduleToExcel()" class="w-full bg-white hover:bg-slate-50 text-slate-800 font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 border border-slate-300"><i class="fa-solid fa-file-excel text-emerald-700"></i> Baixar modelo Excel do cronograma</button>
@@ -401,12 +404,44 @@
     </div>
 
     <!-- Modal Configuração Mural -->
-    <div id="mural-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm hidden z-50 fade-in border border-slate-200">
+    <div id="mural-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto hidden z-50 fade-in border border-slate-200">
         <div class="flex justify-between items-start mb-4"><h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-print text-indigo-600 mr-2"></i> Imprimir Mural</h3><button onclick="closeMuralModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-        <p class="text-sm text-slate-600 mb-4">Selecione o período desejado para gerar o relatório e a Curva S das atividades (Mecânica).</p>
+        <p class="text-sm text-slate-600 mb-4">Escolha o período e as disciplinas que deseja incluir. Todas vêm selecionadas; desmarque "Todas" para escolher disciplinas específicas.</p>
         <p id="mural-error-msg" class="text-rose-600 bg-rose-50 border border-rose-200 rounded p-2 text-xs font-bold mb-3 hidden"></p>
         <div class="mb-3"><label class="block text-xs font-semibold text-slate-700 mb-1">Data Inicial</label><input type="date" id="mural-start-date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
-        <div class="mb-4"><label class="block text-xs font-semibold text-slate-700 mb-1">Data Final</label><input type="date" id="mural-end-date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+        <div class="mb-3"><label class="block text-xs font-semibold text-slate-700 mb-1">Data Final</label><input type="date" id="mural-end-date" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+        <fieldset class="mb-4">
+            <legend class="block text-xs font-semibold text-slate-700 mb-2">O que imprimir</legend>
+            <div class="grid gap-2 text-sm text-slate-700">
+                <label class="flex items-center gap-2"><input type="checkbox" id="mural-include-general-chart" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Gráfico geral (previsto, realizado e desvio)</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="mural-include-period-chart" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Curva S do período selecionado</label>
+                <label class="flex items-center gap-2"><input type="checkbox" id="mural-include-task-table" checked onchange="toggleMuralTableColumns()" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Tabela de atividades</label>
+            </div>
+        </fieldset>
+        <fieldset id="mural-table-columns" class="mb-4">
+            <legend class="block text-xs font-semibold text-slate-700 mb-2">Colunas da tabela</legend>
+            <label class="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-2"><input type="checkbox" id="mural-all-columns" checked onchange="selectAllMuralColumns(this.checked)" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Todas as colunas</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-700">
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-column" value="code" checked onchange="updateMuralAllColumnsState()"> Código</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-column" value="activity" checked onchange="updateMuralAllColumnsState()"> Atividade</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-column" value="period" checked onchange="updateMuralAllColumnsState()"> Período</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-column" value="planned" checked onchange="updateMuralAllColumnsState()"> Planejado</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-column" value="actual" checked onchange="updateMuralAllColumnsState()"> Realizado</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-column" value="deviation" checked onchange="updateMuralAllColumnsState()"> Desvio</label>
+            </div>
+        </fieldset>
+        <fieldset class="mb-4">
+            <legend class="block text-xs font-semibold text-slate-700 mb-2">Disciplinas</legend>
+            <label class="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-2"><input type="checkbox" id="mural-all-disciplines" checked onchange="selectAllMuralDisciplines(this.checked)" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Todas as disciplinas</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-700">
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Civil" checked onchange="updateMuralAllDisciplinesState()"> Civil</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Mecânica" checked onchange="updateMuralAllDisciplinesState()"> Mecânica</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Elétrica" checked onchange="updateMuralAllDisciplinesState()"> Elétrica</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Automação" checked onchange="updateMuralAllDisciplinesState()"> Automação</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Pneumática" checked onchange="updateMuralAllDisciplinesState()"> Pneumática</label>
+                <label class="flex items-center gap-2"><input type="checkbox" class="mural-discipline" value="Logística" checked onchange="updateMuralAllDisciplinesState()"> Logística</label>
+            </div>
+        </fieldset>
         <button onclick="generateAndPrintMural()" class="w-full bg-indigo-600 text-white font-semibold rounded-lg px-4 py-2 hover:bg-indigo-700 transition-colors">Gerar e Imprimir</button>
     </div>
 
@@ -694,6 +729,7 @@
         let isRemoteUpdate = false;
 
         function saveToLocal() {
+            canonicalizeEquipmentData(projectData);
             localStorage.setItem('secadorDashboardFullData', JSON.stringify(projectData));
             if (!isRemoteUpdate && window.queueFirestoreSave) window.queueFirestoreSave();
         }
@@ -702,7 +738,7 @@
         window.applyRemoteProjectData = function(data) {
             isRemoteUpdate = true;
             try {
-                projectData = data;
+                projectData = canonicalizeEquipmentData(data);
                 localStorage.setItem('secadorDashboardFullData', JSON.stringify(projectData));
                 renderTasks();
             } finally {
@@ -886,7 +922,7 @@
 
                 return null;
             }
-            match = value.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+            match = value.match(/(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})/);
             if (!match) return null;
             const day = Number(match[1]);
             const month = Number(match[2]);
@@ -895,6 +931,28 @@
             const date = new Date(Date.UTC(year, month - 1, day));
             if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
             return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        function parseScheduleSheetDate(name) {
+            const value = String(name || '');
+            let match = value.match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+            let year;
+            let month;
+            let day;
+            if (match) {
+                year = Number(match[1]);
+                month = Number(match[2]);
+                day = Number(match[3]);
+            } else {
+                match = value.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+                if (!match) return null;
+                day = Number(match[1]);
+                month = Number(match[2]);
+                year = Number(match[3]);
+            }
+            const date = new Date(year, month - 1, day);
+            if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+            return date;
         }
 
         function getScheduleDateKey(date) {
@@ -967,6 +1025,7 @@
         function getScheduleImportColumns(rows) {
             const aliases = {
                 id: ['id', 'id da tarefa', 'task id', 'unique id', 'uid', 'codigo', 'codigo da tarefa'],
+                code: ['cod', 'codigo', 'codigo do equipamento', 'codigo equipamento', 'equipment code', 'asset code', 'code'],
                 name: ['nome da tarefa', 'task name', 'activity name', 'nome', 'name', 'atividade', 'task', 'tarefa'],
                 start: ['inicio', 'data de inicio', 'data inicial', 'inicio previsto', 'inicio planejado', 'planned start', 'scheduled start', 'start', 'start date'],
                 finish: ['termino', 'fim', 'data de termino', 'data final', 'termino previsto', 'termino planejado', 'planned finish', 'scheduled finish', 'finish', 'finish date', 'end'],
@@ -1007,10 +1066,10 @@
                 }
             };
             const layouts = [
-                { id: 0, name: 2, duration: 3, start: 4, finish: 5, progress: 8, predecessors: 6, summary: -1, outline: -1 },
-                { id: 0, name: 1, duration: 2, start: 3, finish: 4, progress: 5, predecessors: -1, summary: -1, outline: -1 },
-                { id: -1, name: 0, duration: 1, start: 2, finish: 3, progress: 4, predecessors: -1, summary: -1, outline: -1 },
-                { id: 0, name: 2, duration: 3, start: 4, finish: 5, progress: 6, predecessors: 7, summary: -1, outline: -1 }
+                { id: 0, code: -1, name: 2, duration: 3, start: 4, finish: 5, progress: 8, predecessors: 6, summary: -1, outline: -1 },
+                { id: 0, code: -1, name: 1, duration: 2, start: 3, finish: 4, progress: 5, predecessors: -1, summary: -1, outline: -1 },
+                { id: -1, code: -1, name: 0, duration: 1, start: 2, finish: 3, progress: 4, predecessors: -1, summary: -1, outline: -1 },
+                { id: 0, code: -1, name: 2, duration: 3, start: 4, finish: 5, progress: 6, predecessors: 7, summary: -1, outline: -1 }
             ];
             for (const layout of layouts) {
                 const candidates = rows.filter(row => row.length > layout.finish && String(row[layout.name] || '').trim());
@@ -1032,11 +1091,29 @@
                 .toLowerCase()
                 .replace(/^\s*\d+(?:\.\d+)*\s*/, '')
                 .replace(/\belevadores?\b/g, 'elev')
-                .replace(/\bchumbadores?\b/g, 'chumb')
+                .replace(/\bchumb(?:ador(?:es)?)?\b/g, 'chumb')
                 .replace(/\bautoportantes?\b/g, '')
                 .replace(/[^a-z0-9]+/g, ' ')
                 .trim()
                 .replace(/\s+/g, ' ');
+        }
+
+        function normalizeEquipmentCode(value) {
+            return String(value || '').trim().replace(/\s*-\s*/g, '-');
+        }
+
+        function getTaskDisplayCode(task) {
+            return normalizeEquipmentCode(task.code || task.tag || '');
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
         }
 
         function prepareScheduleImport(rows, currentData) {
@@ -1097,6 +1174,7 @@
                 if (finish < start) throw new Error(`O término da atividade "${sourceName}" é anterior ao início.`);
 
                 const task = updatedData[target.groupIndex].tasks[target.taskIndex];
+                const sourceCode = columns.code >= 0 ? normalizeEquipmentCode(row[columns.code]) : '';
                 const durationValue = columns.duration >= 0 ? row[columns.duration] : null;
                 const duration = durationValue === null || String(durationValue).trim() === ''
                     ? getWorkingDurationDays(start, finish)
@@ -1108,6 +1186,7 @@
                 task.start = start;
                 task.end = finish;
                 task.durationDays = duration;
+                if (sourceCode) task.code = sourceCode;
                 if (columns.weight >= 0) {
                     if (weight === null) delete task.weight;
                     else task.weight = weight;
@@ -1148,6 +1227,7 @@
             rows.slice(columns.headerIndex + 1).forEach((row, rowIndex, activityRows) => {
                 const sourceName = String(row[columns.name] || '');
                 if (!sourceName.trim()) return;
+                const sourceCode = columns.code >= 0 ? normalizeEquipmentCode(row[columns.code]) : '';
                 const indent = (sourceName.match(/^\s*/) || [''])[0].length;
                 const nextName = String(activityRows[rowIndex + 1]?.[columns.name] || '');
                 const nextIndent = (nextName.match(/^\s*/) || [''])[0].length;
@@ -1194,8 +1274,9 @@
                         score: getScheduleTaskMatchScore(sourceName, task.name)
                     }))
                     .sort((left, right) => right.score - left.score);
-                const target = candidates[0] && candidates[0].score >= 0.6
-                    ? candidates[0].task
+                const bestCandidate = candidates[0];
+                const target = bestCandidate && bestCandidate.score >= 0.6
+                    ? bestCandidate.task
                     : null;
                 let task = target;
                 if (!task) {
@@ -1209,6 +1290,7 @@
                     task = {
                         id,
                         name: sourceName.trim(),
+                        ...(sourceCode ? { code: sourceCode } : {}),
                         progress,
                         workers: 0,
                         start,
@@ -1223,6 +1305,7 @@
                     task.end = finish;
                     task.durationDays = duration;
                 }
+                if (sourceCode) task.code = sourceCode;
 
                 if (currentGroup.type === 'Logística') {
                     task.arrival = finish;
@@ -1263,11 +1346,7 @@
                 } catch {
                     return null;
                 }
-                const match = name.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
-                const date = match
-                    ? new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]))
-                    : null;
-                return { name, rows, date };
+                return { name, rows, date: parseScheduleSheetDate(name) };
             }).filter(Boolean);
 
             const datedSheets = scheduleSheets.filter(sheet => sheet.date && !Number.isNaN(sheet.date.getTime()));
@@ -1371,6 +1450,33 @@
                 if (exactDescriptionMatches.length === 1) return exactDescriptionMatches[0];
             }
             return null;
+        }
+
+        function canonicalizeEquipmentData(data) {
+            if (!Array.isArray(data)) return data;
+            const tagByTaskId = {};
+            Object.entries(reportTagTaskIds).forEach(([tag, taskIds]) => {
+                (taskIds || []).forEach(taskId => {
+                    if (!tagByTaskId[taskId]) tagByTaskId[taskId] = tag;
+                });
+            });
+
+            data.forEach(group => {
+                (group.tasks || []).forEach(task => {
+                    if (typeof task.name === 'string') {
+                        task.name = task.name
+                            .replace(/torr+e/gi, 'Torre')
+                            .replace(/\s+([abc])\)$/i, ' ($1)')
+                            .replace(/\b([abc])\)/gi, '$1)');
+                    }
+                    const canonicalTag = tagByTaskId[String(task.id || '')];
+                    if (canonicalTag) {
+                        task.code = canonicalTag;
+                        task.tag = canonicalTag;
+                    }
+                });
+            });
+            return data;
         }
 
         function prepareReportWorkbook(workbook, currentData, XLSX) {
@@ -1536,7 +1642,7 @@
                 const updatedExistingCount = result.updatedCount - result.addedCount;
                 Swal.fire(
                     'Cronograma sincronizado!',
-                    `${snapshotCount > 1 ? `${snapshotCount} medições históricas foram importadas. ` : ''}Aba mais recente "${sheetName}": ${updatedExistingCount} atividades atualizadas e ${result.addedCount} novas atividades incluídas.`,
+                    `${snapshotCount > 1 ? `${snapshotCount} medições históricas foram importadas. ` : ''}Aba mais recente "${sheetName}": ${updatedExistingCount} atividades atualizadas e ${result.addedCount} novas atividades incluídas. Os nomes existentes seguem o cronograma.`,
                     'success'
                 );
             } catch (error) {
@@ -1575,7 +1681,7 @@
                         if (!Array.isArray(importedData) || !importedData.every(group => Array.isArray(group.tasks))) {
                             throw new Error('O arquivo JSON não tem a estrutura de cronograma esperada.');
                         }
-                        projectData = importedData;
+                        projectData = canonicalizeEquipmentData(importedData);
                         saveToLocal();
                         renderTasks();
                         await window.flushFirestoreSave();
@@ -1618,7 +1724,7 @@
                                     return {
                                         projectData: next.projectData,
                                         updatedCount: next.updatedCount,
-                                        addedCount: result.addedCount + next.addedCount
+                                        addedCount: result.addedCount + next.addedCount,
                                     };
                                 }, { projectData: projectData, updatedCount: 0, addedCount: 0 });
                                 await applyProjectPlanData(projectImport, scheduleSheet.name, scheduleSheets.length);
@@ -1741,6 +1847,7 @@
                                 <div class="flex-1">
                                     <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">${item.group.name}</span>
                                     <p class="text-sm font-bold text-slate-800">${item.task.name}</p>
+                                    ${getTaskDisplayCode(item.task) ? `<span class="inline-flex mt-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold">${escapeHtml(getTaskDisplayCode(item.task))}</span>` : ''}
                                 </div>
                                 <div class="text-right flex items-center gap-4 bg-white border border-slate-100 px-3 py-2 rounded-lg shadow-sm shrink-0">
                                     <div class="text-center pr-3 border-r border-slate-100">
@@ -1761,11 +1868,37 @@
         window.closeDetailsModal = function() { document.getElementById('details-modal').classList.add('hidden'); }
 
         // --- SISTEMA MURAL IMPRESSÃO ---
-        window.openMuralModal = function() {
+        window.selectAllMuralDisciplines = function(checked) {
+            document.querySelectorAll('.mural-discipline').forEach(input => { input.checked = checked; });
+            document.getElementById('mural-all-disciplines').checked = checked;
+        }
+        window.updateMuralAllDisciplinesState = function() {
+            const disciplines = Array.from(document.querySelectorAll('.mural-discipline'));
+            document.getElementById('mural-all-disciplines').checked = disciplines.length > 0 && disciplines.every(input => input.checked);
+        }
+        window.selectAllMuralColumns = function(checked) {
+            document.querySelectorAll('.mural-column').forEach(input => { input.checked = checked; });
+            document.getElementById('mural-all-columns').checked = checked;
+        }
+        window.updateMuralAllColumnsState = function() {
+            const columns = Array.from(document.querySelectorAll('.mural-column'));
+            document.getElementById('mural-all-columns').checked = columns.length > 0 && columns.every(input => input.checked);
+        }
+        window.toggleMuralTableColumns = function() {
+            document.getElementById('mural-table-columns').classList.toggle(
+                'hidden',
+                !document.getElementById('mural-include-task-table').checked
+            );
+        }
+        window.openMuralModal = function(startDateValue = '', endDateValue = '') {
             document.getElementById('modal-bg').classList.remove('hidden');
             document.getElementById('mural-modal').classList.remove('hidden');
-            document.getElementById('mural-start-date').value = "2026-11-03";
-            document.getElementById('mural-end-date').value = "2026-11-10";
+            const defaultStart = getScheduleDateKey(new Date(BASE_DATE.getFullYear(), BASE_DATE.getMonth(), Math.max(1, BASE_DATE.getDate() - 30)));
+            document.getElementById('mural-start-date').value = startDateValue || defaultStart;
+            document.getElementById('mural-end-date').value = endDateValue || getScheduleDateKey(BASE_DATE);
+            window.selectAllMuralDisciplines(true);
+            window.selectAllMuralColumns(true);
+            window.toggleMuralTableColumns();
         }
         window.closeMuralModal = function() {
             if(document.getElementById('login-modal').classList.contains('hidden') && document.getElementById('photo-modal').classList.contains('hidden') && document.getElementById('details-modal').classList.contains('hidden') && document.getElementById('schedule-modal').classList.contains('hidden') && document.getElementById('notify-modal').classList.contains('hidden')) {
@@ -1777,41 +1910,103 @@
             const startDateVal = document.getElementById('mural-start-date').value;
             const endDateVal = document.getElementById('mural-end-date').value;
             const errorMsg = document.getElementById('mural-error-msg');
-            if (!startDateVal || !endDateVal) { errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Preencha as datas.'; errorMsg.classList.remove('hidden'); return; }
-            const startDate = new Date(startDateVal + 'T00:00:00').getTime();
-            const endDate = new Date(endDateVal + 'T23:59:59').getTime();
+            const includeGeneralChart = document.getElementById('mural-include-general-chart').checked;
+            const includePeriodChart = document.getElementById('mural-include-period-chart').checked;
+            const includeTaskTable = document.getElementById('mural-include-task-table').checked;
+            const needsPeriod = includePeriodChart || includeTaskTable;
+            if (!includeGeneralChart && !includePeriodChart && !includeTaskTable) {
+                errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Selecione ao menos um item para imprimir.';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            if (needsPeriod && (!startDateVal || !endDateVal)) { errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Preencha as datas.'; errorMsg.classList.remove('hidden'); return; }
+            const selectedDisciplines = new Set(Array.from(document.querySelectorAll('.mural-discipline:checked'), input => input.value));
+            const selectedColumns = Array.from(document.querySelectorAll('.mural-column:checked'), input => input.value);
+            if (needsPeriod && !selectedDisciplines.size) { errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Selecione ao menos uma disciplina ou "Todas as disciplinas".'; errorMsg.classList.remove('hidden'); return; }
+            if (includeTaskTable && !selectedColumns.length) { errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Selecione ao menos uma coluna para a tabela.'; errorMsg.classList.remove('hidden'); return; }
+            const startDate = needsPeriod ? new Date(startDateVal + 'T00:00:00').getTime() : 0;
+            const endDate = needsPeriod ? new Date(endDateVal + 'T23:59:59').getTime() : 0;
             if (startDate > endDate) { errorMsg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> Data inicial maior que a final.'; errorMsg.classList.remove('hidden'); return; }
             errorMsg.classList.add('hidden');
             closeMuralModal();
             const formatDate = (dateString) => dateString.split('-').reverse().join('/');
+            const disciplineLabel = !needsPeriod || selectedDisciplines.size === document.querySelectorAll('.mural-discipline').length
+                ? 'Todas as disciplinas'
+                : Array.from(selectedDisciplines).join(', ');
+            const periodLabel = needsPeriod
+                ? `Período: ${formatDate(startDateVal)} a ${formatDate(endDateVal)}`
+                : 'Cronograma completo';
             
-            let count = 0;
+            const tableRows = [];
             const filteredTasks = [];
-            let htmlTable = `<table class="w-full text-left border-collapse border border-slate-300 mb-8"><thead><tr class="bg-slate-200 text-slate-800 uppercase text-xs tracking-wider"><th class="border border-slate-300 p-3 text-center">Cód.</th><th class="border border-slate-300 p-3 w-1/2">Atividade (Montagem Mecânica)</th><th class="border border-slate-300 p-3 text-center">Período</th><th class="border border-slate-300 p-3 text-center bg-slate-100">Previsto</th><th class="border border-slate-300 p-3 text-center bg-blue-50">Realizado</th><th class="border border-slate-300 p-3 text-center">Desvio</th></tr></thead><tbody class="text-sm">`;
+            const codeCollator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+            const tableColumns = {
+                code: {
+                    header: '<th class="border border-slate-300 p-3 text-center">Cód.</th>',
+                    render: ({ task }) => `<td class="border border-slate-300 p-3 text-xs font-mono text-center text-slate-500">${escapeHtml(getTaskDisplayCode(task) || '—')}</td>`
+                },
+                activity: {
+                    header: '<th class="border border-slate-300 p-3">Atividade</th>',
+                    render: ({ task }) => `<td class="border border-slate-300 p-3 font-semibold text-slate-800">${escapeHtml(task.name)}</td>`
+                },
+                period: {
+                    header: '<th class="border border-slate-300 p-3 text-center">Período</th>',
+                    render: ({ task, endDate }) => `<td class="border border-slate-300 p-3 text-center text-xs text-slate-600">${formatDate(task.start)} a ${formatDate(endDate)}</td>`
+                },
+                planned: {
+                    header: '<th class="border border-slate-300 p-3 text-center bg-slate-100">Planejado</th>',
+                    render: ({ expected }) => `<td class="border border-slate-300 p-3 text-center font-bold text-slate-700 bg-slate-50">${expected.toFixed(1)}%</td>`
+                },
+                actual: {
+                    header: '<th class="border border-slate-300 p-3 text-center bg-blue-50">Realizado</th>',
+                    render: ({ actual }) => `<td class="border border-slate-300 p-3 text-center font-bold text-blue-700 bg-blue-50/50">${actual.toFixed(1)}%</td>`
+                },
+                deviation: {
+                    header: '<th class="border border-slate-300 p-3 text-center">Desvio</th>',
+                    render: ({ deviation, deviationColor, deviationIcon }) => `<td class="border border-slate-300 p-3 text-center font-bold ${deviationColor}">${deviationIcon} ${Math.abs(deviation).toFixed(1)} p.p.</td>`
+                }
+            };
+            const visibleTableColumns = selectedColumns.map(column => tableColumns[column]).filter(Boolean);
+            let htmlTable = `<table class="w-full text-left border-collapse border border-slate-300 mb-8"><thead><tr class="bg-slate-200 text-slate-800 uppercase text-xs tracking-wider">${visibleTableColumns.map(column => column.header).join('')}</tr></thead><tbody class="text-sm">`;
 
             projectData.forEach(group => {
                 const tasks = Array.isArray(group.tasks) ? group.tasks : [];
-                const taskWeights = getGroupTaskWeights(group);
+                const taskWeights = getTaskDurationWeights(group);
                 tasks.forEach((task, taskIndex) => {
-                    if (getTaskType(task, group.type) !== 'Mecânica') return;
+                    const discipline = normalizeDisciplineName(getTaskType(task, group.type));
+                    if (!selectedDisciplines.has(discipline)) return;
                     const tStart = new Date(task.start + "T00:00:00").getTime();
                     const tEndStr = task.arrival ? task.arrival : task.end;
                     const tEnd = new Date(tEndStr + "T23:59:59").getTime();
 
                     if (tStart <= endDate && tEnd >= startDate) {
-                        count++;
-                        filteredTasks.push({ task, weight: taskWeights[taskIndex] || 0 });
-                        const expected = Math.round(getExpectedProgress(task, BASE_DATE));
-                        const actual = task.progress;
-                        const deviation = actual - expected;
+                        filteredTasks.push({ task, group, weight: taskWeights[taskIndex] || 0 });
+                        const status = getTaskProgressStatus(task, group.type);
+                        const expected = status.planned;
+                        const actual = status.realized;
+                        const deviation = status.variance;
                         let devColor = deviation === 0 ? 'text-slate-500' : (deviation > 0 ? 'text-emerald-600' : 'text-rose-600');
                         let devIcon = deviation === 0 ? '=' : (deviation > 0 ? '▲' : '▼');
-                        htmlTable += `<tr class="border-b border-slate-200"><td class="border border-slate-300 p-3 text-xs font-mono text-center text-slate-500">${task.id}</td><td class="border border-slate-300 p-3 font-semibold text-slate-800">${task.name}</td><td class="border border-slate-300 p-3 text-center text-xs text-slate-600">${formatDate(task.start)} a ${formatDate(tEndStr)}</td><td class="border border-slate-300 p-3 text-center font-bold text-slate-700 bg-slate-50">${expected}%</td><td class="border border-slate-300 p-3 text-center font-bold text-blue-700 bg-blue-50/50">${actual}%</td><td class="border border-slate-300 p-3 text-center font-bold ${devColor}">${devIcon} ${Math.abs(deviation)}%</td></tr>`;
+                        const rowValues = { task, endDate: tEndStr, expected, actual, deviation, deviationColor: devColor, deviationIcon: devIcon };
+                        const taskCode = getTaskDisplayCode(task) ||
+                            String(task.name || '').match(/^\s*(\d+(?:\.\d+)+)\b/)?.[1] ||
+                            task.id ||
+                            task.name;
+                        tableRows.push({
+                            code: taskCode,
+                            name: task.name,
+                            html: `<tr class="border-b border-slate-200">${visibleTableColumns.map(column => column.render(rowValues)).join('')}</tr>`
+                        });
                     }
                 });
             });
 
-            if (count === 0) htmlTable += `<tr><td colspan="6" class="p-6 text-center text-slate-500">Nenhuma atividade agendada.</td></tr>`;
+            tableRows.sort((left, right) =>
+                codeCollator.compare(left.code, right.code) || codeCollator.compare(left.name, right.name)
+            );
+            htmlTable += tableRows.length
+                ? tableRows.map(row => row.html).join('')
+                : `<tr><td colspan="${visibleTableColumns.length}" class="p-6 text-center text-slate-500">Nenhuma atividade agendada.</td></tr>`;
             htmlTable += `</tbody></table>`;
 
             let chartHtml = '';
@@ -1823,12 +2018,28 @@
                 const timeStep = (chartEnd - chartStart) / steps;
                 const timestamps = Array.from({ length: steps + 1 }, (_, index) => chartStart + timeStep * index);
                 timestamps.push(todayTimestamp);
-                const chartTimestamps = [...new Set(timestamps)].sort((a, b) => a - b);
-                const labels = [], dataPlanned = [], dataActual = [];
+                const snapshotDateKeys = [...new Set(filteredTasks.flatMap(entry =>
+                        (Array.isArray(entry.task.progressHistory) ? entry.task.progressHistory : [])
+                            .map(snapshot => parseExcelDate(snapshot.date))
+                            .filter(Boolean)
+                ))].filter(dateKey => {
+                        const timestamp = new Date(`${dateKey}T12:00:00`).getTime();
+                        return timestamp >= chartStart && timestamp <= chartEnd;
+                }).sort();
+                const chartDates = new Map();
+                timestamps.forEach(timestamp => {
+                        const date = new Date(timestamp);
+                        const dateKey = getScheduleDateKey(date);
+                        chartDates.set(dateKey, dateKey === getScheduleDateKey(BASE_DATE) ? BASE_DATE : date);
+                });
+                snapshotDateKeys.forEach(dateKey => {
+                        if (!chartDates.has(dateKey)) chartDates.set(dateKey, new Date(`${dateKey}T12:00:00`));
+                });
+                const chartPoints = [...chartDates.entries()].sort((left, right) => left[0].localeCompare(right[0]));
+                const labels = [], dataPlanned = [], dataActual = [], dataDeviation = [];
                 const totalWeight = filteredTasks.reduce((total, entry) => total + entry.weight, 0);
 
-                chartTimestamps.forEach(ts => {
-                    const d = new Date(ts);
+                chartPoints.forEach(([dateKey, d]) => {
                     labels.push(d.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}));
                     const plannedWeighted = filteredTasks.reduce(
                         (total, entry) => total + getExpectedProgress(entry.task, d) * entry.weight,
@@ -1836,9 +2047,20 @@
                     );
                     const plannedProg = totalWeight > 0 ? plannedWeighted / totalWeight : 0;
                     dataPlanned.push(plannedProg);
-                    dataActual.push(ts === todayTimestamp && totalWeight > 0
-                        ? filteredTasks.reduce((total, entry) => total + entry.task.progress * entry.weight, 0) / totalWeight
-                        : null);
+                        const hasSnapshot = snapshotDateKeys.includes(dateKey);
+                        const actualProg = totalWeight > 0 && hasSnapshot
+                            ? filteredTasks.reduce((total, entry) => {
+                                const realized = getTaskProgressStatus(entry.task, entry.group.type, d, d).realized;
+                                return total + realized * entry.weight;
+                            }, 0) / totalWeight
+                            : (dateKey === getScheduleDateKey(BASE_DATE) && totalWeight > 0
+                                ? filteredTasks.reduce((total, entry) =>
+                                    total + getTaskProgressStatus(entry.task, entry.group.type, BASE_DATE).realized * entry.weight,
+                                    0
+                                ) / totalWeight
+                                : null);
+                        dataActual.push(actualProg);
+                        dataDeviation.push(actualProg === null ? null : actualProg - plannedProg);
                 });
                 
                 const currentPlanned = totalWeight > 0
@@ -1848,29 +2070,77 @@
                     ) / totalWeight
                     : 0;
                 const currentActual = totalWeight > 0
-                    ? filteredTasks.reduce((total, entry) => total + entry.task.progress * entry.weight, 0) / totalWeight
+                    ? filteredTasks.reduce((total, entry) =>
+                        total + getTaskProgressStatus(entry.task, entry.group.type, BASE_DATE).realized * entry.weight,
+                        0
+                    ) / totalWeight
                     : 0;
                 const currentDeviation = currentActual - currentPlanned;
+                const deviationValues = dataDeviation.filter(value => value !== null).map(Math.abs);
+                const deviationRange = Math.max(10, Math.min(100, Math.ceil((deviationValues.length ? Math.max(...deviationValues) : 0) * 1.25)));
                 const offscreenCanvas = document.createElement('canvas');
                 offscreenCanvas.width = 800; offscreenCanvas.height = 250;
                 const ctx = offscreenCanvas.getContext('2d');
                 ctx.fillStyle = 'white'; ctx.fillRect(0, 0, 800, 250);
                 new Chart(ctx, {
                     type: 'line', data: { labels: labels, datasets: [
-                        { label: 'Previsto (%)', data: dataPlanned, borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, fill: false },
-                        { label: 'Realizado na data-base (%)', data: dataActual, borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 6, showLine: false }
+                        { label: 'Planejado (%)', data: dataPlanned, borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, fill: false },
+                        { label: 'Realizado (%)', data: dataActual, borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, spanGaps: true, fill: false },
+                        { label: 'Desvio (p.p.)', data: dataDeviation, borderColor: '#e11d48', backgroundColor: '#e11d48', borderWidth: 2, pointRadius: 3, pointStyle: 'rectRot', spanGaps: true, fill: false, yAxisID: 'deviation' }
                     ] },
-                    options: { responsive: false, animation: false, devicePixelRatio: 2, scales: { y: { min: 0, max: 100 } } }
+                    options: {
+                        responsive: false,
+                        animation: false,
+                        devicePixelRatio: 2,
+                        scales: {
+                            y: { min: 0, max: 100 },
+                            deviation: { type: 'linear', position: 'right', min: -deviationRange, max: deviationRange, grid: { drawOnChartArea: false } }
+                        },
+                        plugins: {
+                            legend: { display: true, position: 'top' },
+                            tooltip: {
+                                callbacks: {
+                                    label(context) {
+                                        const value = Number(context.raw);
+                                        const unit = context.dataset.yAxisID === 'deviation' ? ' p.p.' : '%';
+                                        return `${context.dataset.label}: ${value.toFixed(1)}${unit}`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    plugins: [curveValueLabelsPlugin]
                 });
                 
+                const chartHistoryText = snapshotDateKeys.length
+                    ? 'Realizado e desvio exibidos nas datas de medição importadas.'
+                    : 'Sem histórico de medições; realizado e desvio aparecem na data-base.';
                 chartHtml = `
                     <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; page-break-inside: avoid; border: none;"><tr>
-                        <td style="width: 70%; vertical-align: top; padding-right: 20px; border: none;"><h2 class="text-lg font-bold text-slate-800 mb-2 border-b border-slate-200 pb-1">Curva S - Atividades do Período</h2><p class="text-xs text-slate-500 mb-2">Realizado exibido somente na data-base; não há histórico de medições.</p><div class="bg-white border border-slate-200 p-2 rounded-lg" style="width: 100%; text-align: center;"><img src="${offscreenCanvas.toDataURL("image/png")}" style="width: 100%; max-height: 250px; object-fit: contain; display: block;" class="print-safe-image"></div></td>
+                        <td style="width: 70%; vertical-align: top; padding-right: 20px; border: none;"><h2 class="text-lg font-bold text-slate-800 mb-2 border-b border-slate-200 pb-1">Curva S - Atividades do Período</h2><p class="text-xs text-slate-500 mb-2">${chartHistoryText}</p><div class="bg-white border border-slate-200 p-2 rounded-lg" style="width: 100%; text-align: center;"><img src="${offscreenCanvas.toDataURL("image/png")}" style="width: 100%; max-height: 250px; object-fit: contain; display: block;" class="print-safe-image"></div></td>
                         <td style="width: 30%; vertical-align: top; border: none;"><div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><div style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço Físico Planejado na data-base</p><p class="text-2xl font-bold text-slate-800">${currentPlanned.toFixed(1)}%</p></div><div class="border-t border-slate-200 pt-2" style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço Físico Realizado</p><p class="text-2xl font-bold text-indigo-600">${currentActual.toFixed(1)}%</p></div><div class="border-t border-slate-200 pt-2"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Desvio Atual</p><p class="text-2xl font-bold ${currentDeviation >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${currentDeviation >= 0 ? '+' : ''}${currentDeviation.toFixed(2)} p.p.</p></div></div></td>
                     </tr></table>`;
             }
 
-            document.getElementById('print-table-container').innerHTML = `<div class="text-center mb-6 border-b-2 border-slate-800 pb-4"><h1 class="text-2xl font-bold text-slate-900 uppercase tracking-wider">Montagem Consilos/Excel</h1><p class="text-base text-slate-600 mt-1 font-medium">Relatório de Acompanhamento (Mecânica) • Período: ${formatDate(startDateVal)} a ${formatDate(endDateVal)}</p></div>${chartHtml}<h2 class="text-lg font-bold text-slate-800 mb-2 border-b border-slate-200 pb-1 mt-4">Tarefas Selecionadas</h2>${htmlTable}<p class="text-right text-xs text-slate-400 mt-4 italic">Relatório gerado pelo Dashboard em ${BASE_DATE.toLocaleDateString('pt-BR')}</p>`;
+            let generalChartHtml = '';
+            if (includeGeneralChart) {
+                const generalChartCanvas = document.getElementById('sCurveChart');
+                if (!sCurveChart || !generalChartCanvas) {
+                    Swal.fire('Erro ao preparar impressão', 'O gráfico geral não está disponível para impressão.', 'error');
+                    return;
+                }
+                generalChartHtml = `
+                    <section class="mb-6" style="page-break-inside: avoid;">
+                        <h2 class="text-lg font-bold text-slate-800 mb-2 border-b border-slate-200 pb-1">Curva S geral — todas as atividades</h2>
+                        <p class="text-xs text-slate-500 mb-2">Previsto, realizado e desvio do cronograma completo.</p>
+                        <img src="${generalChartCanvas.toDataURL('image/png')}" alt="Gráfico geral com linhas de previsto, realizado e desvio" style="width: 100%; max-height: 300px; object-fit: contain; display: block;" class="print-safe-image">
+                    </section>`;
+            }
+            const periodChartHtml = includePeriodChart ? chartHtml : '';
+            const taskTableHtml = includeTaskTable
+                ? `<h2 class="text-lg font-bold text-slate-800 mb-2 border-b border-slate-200 pb-1 mt-4">Tarefas Selecionadas</h2>${htmlTable}`
+                : '';
+            document.getElementById('print-table-container').innerHTML = `<div class="text-center mb-6 border-b-2 border-slate-800 pb-4"><h1 class="text-2xl font-bold text-slate-900 uppercase tracking-wider">Acompanhamento da Obra</h1><p class="text-base text-slate-600 mt-1 font-medium">Relatório de Acompanhamento (${disciplineLabel}) • ${periodLabel}</p></div>${generalChartHtml}${periodChartHtml}${taskTableHtml}<p class="text-right text-xs text-slate-400 mt-4 italic">Relatório gerado pelo Dashboard em ${BASE_DATE.toLocaleDateString('pt-BR')}</p>`;
             document.body.classList.add('printing-mode');
             document.body.classList.remove('h-screen', 'overflow-hidden', 'flex', 'flex-col');
             document.documentElement.classList.remove('h-screen', 'overflow-hidden');
@@ -1959,9 +2229,17 @@
             const discipline = normalizeDisciplineName(getTaskType(task, parentType));
             const planned = getExpectedProgress(task, reportDate);
             const snapshotKey = progressSnapshotDate ? getScheduleDateKey(progressSnapshotDate) : null;
-            const snapshot = snapshotKey && Array.isArray(task.progressHistory)
-                ? task.progressHistory.find(item => item.date === snapshotKey)
-                : null;
+            let snapshot = null;
+            let snapshotDateKey = '';
+            if (snapshotKey && Array.isArray(task.progressHistory)) {
+                task.progressHistory.forEach(item => {
+                    const itemDateKey = parseExcelDate(item.date);
+                    if (itemDateKey && itemDateKey <= snapshotKey && itemDateKey > snapshotDateKey) {
+                        snapshot = item;
+                        snapshotDateKey = itemDateKey;
+                    }
+                });
+            }
             const realized = parseProgressValue(snapshot
                 ? snapshot.progress
                 : (progressSnapshotDate ? 0 : (discipline === 'Logística' ? task.arrivalProgress : task.progress)));
@@ -1989,19 +2267,18 @@
                 : importedDuration;
         }
 
-        function getTaskWeightBasis(task) {
-            const manualWeight = parseScheduleWeight(task.weight);
-            return manualWeight === null ? getTaskDurationDays(task) : manualWeight;
-        }
-
-        function getGroupTaskWeights(group) {
+        function getTaskDurationWeights(group) {
             const tasks = Array.isArray(group.tasks) ? group.tasks : [];
             if (!tasks.length) return [];
-            const groupWeight = Math.max(0, parseProgressValue(group.weight));
-            const basisWeights = tasks.map(getTaskWeightBasis);
-            const basisTotal = basisWeights.reduce((total, weight) => total + weight, 0);
-            if (basisTotal <= 0) return tasks.map(() => groupWeight / tasks.length);
-            return basisWeights.map(weight => (weight / basisTotal) * groupWeight);
+            return tasks.map(task => {
+                const manualWeight = task.weight === undefined || task.weight === null
+                    ? null
+                    : Number(task.weight);
+                if (Number.isFinite(manualWeight) && manualWeight >= 0) {
+                    return manualWeight > 0 ? manualWeight : 0;
+                }
+                return getTaskDurationDays(task);
+            });
         }
 
         function calculateProgressTotals(data, reportDate = BASE_DATE, progressSnapshotDate = null) {
@@ -2020,7 +2297,7 @@
             data.forEach(group => {
                 const tasks = Array.isArray(group.tasks) ? group.tasks : [];
                 if (!tasks.length) return;
-                const taskWeights = getGroupTaskWeights(group);
+                const taskWeights = getTaskDurationWeights(group);
 
                 tasks.forEach((task, taskIndex) => {
                     const discipline = normalizeDisciplineName(getTaskType(task, group.type));
@@ -2182,6 +2459,7 @@
                                                         ${hasInterference ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-700 uppercase border border-orange-200"><i class="fa-solid fa-link-slash mr-1"></i>Interferência Logística</span>` : ''}
                                                     </div>
                                                     <p class="text-sm font-bold text-slate-800 truncate" title="${task.name}">${task.name}</p>
+                                                    ${getTaskDisplayCode(task) ? `<span class="inline-flex mt-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold" title="Código do equipamento">${escapeHtml(getTaskDisplayCode(task))}</span>` : ''}
                                                     <div class="text-[11px] text-slate-500 mt-1.5 flex flex-wrap items-center gap-2 bg-white inline-flex px-2 py-1 rounded border border-slate-100">
                                                         <span class="text-indigo-600 font-semibold"><i class="fa-regular fa-circle-play mr-1"></i> ${task.start.split('-').reverse().join('/')}</span>
                                                         <i class="fa-solid fa-arrow-right text-slate-300 text-[10px]"></i>
@@ -2377,7 +2655,6 @@
             } else {
                 currentFirebaseUser = null;
                 isLoggedIn = false;
-                window.stopFirestoreSync(); await window.startFirestoreSync(projectData);
                 authButton.innerHTML = `<i class="fa-solid fa-lock text-slate-300"></i> <span class="hidden md:inline">Acesso Restrito</span>`;
                 authButton.className = "flex items-center gap-2 bg-slate-800 border border-slate-700 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-md";
                 document.getElementById('edit-badge').classList.add('hidden');
@@ -2458,14 +2735,20 @@
 
                 chart.data.datasets.forEach((dataset, datasetIndex) => {
                     const meta = chart.getDatasetMeta(datasetIndex);
+                    let lastValueIndex = -1;
+                    dataset.data.forEach((value, index) => {
+                        if (value !== null && value !== undefined && Number.isFinite(Number(value))) lastValueIndex = index;
+                    });
                     meta.data.forEach((point, index) => {
                         const value = dataset.data[index];
-                        if (!point || value === null || value === undefined || !Number.isFinite(Number(value))) return;
-                        const label = `${Number(value).toFixed(1)}%`;
-                        const x = point.x;
-                        const labelOffset = datasetIndex === 1 ? 14 : 12;
+                        if (!point || index !== lastValueIndex || value === null || value === undefined || !Number.isFinite(Number(value))) return;
+                        const unit = dataset.yAxisID === 'deviation' ? ' p.p.' : '%';
+                        const seriesName = dataset.label.split(' ')[0];
+                        const label = `${seriesName} ${Number(value).toFixed(1)}${unit}`;
+                        const labelOffset = datasetIndex === 2 ? -14 : 14;
                         const y = Math.max(chartArea.top + 8, point.y - labelOffset);
                         const width = ctx.measureText(label).width + 8;
+                        const x = Math.max(chartArea.left + width / 2, Math.min(point.x, chartArea.right - width / 2));
                         ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
                         ctx.fillRect(x - width / 2, y - 7, width, 14);
                         ctx.fillStyle = dataset.borderColor;
@@ -2483,23 +2766,33 @@
                 data: {
                     labels: [],
                     datasets: [
-                        { label: 'Planejado (%)', data: [], borderColor: '#94a3b8', backgroundColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, pointRadius: 2, fill: false, tension: 0.25 },
-                        { label: 'Realizado (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 4, spanGaps: false, fill: false, tension: 0.25 },
-                        { label: 'Desvio (%)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderWidth: 2, pointRadius: 4, pointStyle: 'rectRot', spanGaps: false, fill: false, tension: 0.25, yAxisID: 'deviation' }
+                        { label: 'Planejado (%)', data: [], borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, fill: false, tension: 0.25 },
+                        { label: 'Realizado (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25 },
+                        { label: 'Desvio (p.p.)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointStyle: 'rectRot', spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
                     scales: {
-                        y: { min: 0, max: 100, ticks: { callback: value => `${value}%` } },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            title: { display: true, text: 'Avanço físico (%)' },
+                            ticks: { callback: value => `${value}%` }
+                        },
                         deviation: {
                             type: 'linear',
                             position: 'right',
                             min: -10,
                             max: 10,
-                            grid: { drawOnChartArea: false },
-                            ticks: { callback: value => `${value}%` }
+                            title: { display: true, text: 'Desvio (p.p.)' },
+                            grid: {
+                                drawOnChartArea: true,
+                                color: context => context.tick.value === 0 ? 'rgba(225, 29, 72, 0.25)' : 'transparent'
+                            },
+                            ticks: { callback: value => `${value} p.p.` }
                         }
                     },
                     plugins: {
@@ -2507,7 +2800,8 @@
                             callbacks: {
                                 label(context) {
                                     const value = Number(context.raw);
-                                    return `${context.dataset.label}: ${value.toFixed(1)}%`;
+                                    const unit = context.dataset.yAxisID === 'deviation' ? ' p.p.' : '%';
+                                    return `${context.dataset.label}: ${value.toFixed(1)}${unit}`;
                                 }
                             }
                         }
@@ -2557,17 +2851,15 @@
             const actual = [];
             const deviation = [];
             const deviations = [];
-            const hasHistory = snapshotDates.length > 0;
+            const baseDateKey = getScheduleDateKey(BASE_DATE);
 
             points.forEach(([dateKey, point]) => {
                 const date = point.date;
                 const totals = calculateProgressTotals(projectData, date, point.isSnapshot ? date : null).overall;
                 const plannedProgress = getWeightedPercent(totals, 'plannedWeighted');
-                const actualProgress = point.isSnapshot
-                    ? getWeightedPercent(calculateProgressTotals(projectData, date, date).overall, 'realizedWeighted')
-                    : (!hasHistory && dateKey === getScheduleDateKey(BASE_DATE)
-                        ? getWeightedPercent(totals, 'realizedWeighted')
-                        : null);
+                const actualProgress = point.isSnapshot || dateKey === baseDateKey
+                    ? getWeightedPercent(totals, 'realizedWeighted')
+                    : null;
                 labels.push(point.isSnapshot
                     ? date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
                     : date.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }));
@@ -2729,13 +3021,21 @@
                         count++;
                         const tType = getTaskType(task, group.type);
                         let badgeColor = tType === "Civil" ? "bg-emerald-50 text-emerald-700 border-emerald-200" : (tType === "Mecânica" ? "bg-blue-50 text-blue-700 border-blue-200" : (tType === "Elétrica" ? "bg-yellow-50 text-yellow-800 border-yellow-200" : (tType === "Automação" ? "bg-purple-50 text-purple-700 border-purple-200" : (tType === "Pneumática" ? "bg-cyan-50 text-cyan-700 border-cyan-200" : "bg-slate-700 text-white border-slate-800"))));
-                        const prog = (group.type === 'Logística') ? (task.arrivalProgress || 0) : task.progress;
+                        const status = getTaskProgressStatus(task, group.type);
+                        const planned = status.planned;
+                        const prog = status.realized;
+                        const deviation = status.variance;
+                        const code = getTaskDisplayCode(task);
 
                         html += `
                             <div class="flex flex-col p-2.5 rounded bg-white border border-slate-200 shadow-sm">
                                 <div class="flex items-start justify-between mb-1.5 gap-2">
-                                    <div class="flex-1"><div class="flex flex-wrap gap-1 mb-1.5"><span class="text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${badgeColor}">${tType}</span><span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">${group.name}</span></div><span class="text-xs text-slate-800 font-bold block leading-tight">${task.name}</span></div>
-                                    <div class="text-right shrink-0"><span class="text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">${prog}%</span></div>
+                                    <div class="flex-1"><div class="flex flex-wrap gap-1 mb-1.5"><span class="text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${badgeColor}">${tType}</span><span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">${group.name}</span>${code ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(code)}</span>` : ''}</div><span class="text-xs text-slate-800 font-bold block leading-tight">${escapeHtml(task.name)}</span></div>
+                                    <div class="text-right shrink-0">
+                                        <span class="block text-[9px] text-slate-500">Planejado <b>${planned.toFixed(1)}%</b></span>
+                                        <span class="block text-[9px] text-indigo-700">Realizado <b>${prog.toFixed(1)}%</b></span>
+                                        <span class="block text-[9px] ${deviation >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Desvio <b>${deviation >= 0 ? '+' : ''}${deviation.toFixed(1)} p.p.</b></span>
+                                    </div>
                                 </div>
                                 <div class="text-[10px] text-slate-500 font-medium flex items-center gap-1.5 mt-1 border-t border-slate-100 pt-1.5"><i class="fa-regular fa-calendar text-slate-400"></i> ${formatDate(task.start)} a ${formatDate(taskEndStr)}</div>
                             </div>`;
@@ -2751,6 +3051,7 @@
             if (localData) {
                 try { projectData = JSON.parse(localData); } catch(e) { console.error("Erro no cache local"); }
             }
+            canonicalizeEquipmentData(projectData);
 
             const urlParams = new URLSearchParams(window.location.search);
             const stateFromUrl = urlParams.get('s');
