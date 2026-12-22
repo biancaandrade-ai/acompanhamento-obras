@@ -201,7 +201,7 @@
                 </div>
                 <div onclick="openDetailsModal('deviation')" class="executive-kpi-card cursor-pointer" id="deviation-container" title="Ver atividades atrasadas">
                     <span class="kpi-icon"><i class="fa-solid fa-scale-balanced"></i></span>
-                    <p class="executive-kpi-label" id="deviation-label">Saldo líquido (realizado − previsto)</p>
+                    <p class="executive-kpi-label" id="deviation-label">Desvio físico (realizado − planejado)</p>
                     <p class="executive-kpi-value" id="deviation-value-text"><i class="fa-solid fa-arrow-trend-down" id="deviation-icon"></i><span id="deviation-value">0%</span></p>
                     <p class="executive-kpi-hint leading-4" id="deviation-hint">Diferença líquida entre realizado e previsto</p>
                 </div>
@@ -2049,7 +2049,7 @@
             projectData.forEach(group => {
                 (group.tasks || []).forEach(task => {
                     if (task.excludeFromMural) return;
-                    const discipline = normalizeDisciplineName(getTaskType(task, group.type));
+                    const discipline = getMuralDiscipline(task, group.type);
                     if (!selectedDisciplines.has(discipline)) return;
                     const code = getTaskDisplayCode(task);
                     const text = `${code || ''} ${task.name || ''}`.toLowerCase();
@@ -2152,7 +2152,7 @@
                 },
                 deviation: {
                     header: '<th class="border border-slate-300 p-3 text-center">Desvio</th>',
-                    render: ({ deviation, deviationColor, deviationIcon }) => `<td class="border border-slate-300 p-3 text-center font-bold ${deviationColor}">${deviationIcon} ${Math.abs(deviation).toFixed(1)} p.p.</td>`
+                    render: ({ deviation, deviationColor, deviationIcon }) => `<td class="border border-slate-300 p-3 text-center font-bold ${deviationColor}">${deviation === null ? '—' : `${deviationIcon} ${Math.abs(deviation).toFixed(1)}%`}</td>`
                 }
             };
             const visibleTableColumns = selectedColumns.map(column => tableColumns[column]).filter(Boolean);
@@ -2164,7 +2164,7 @@
                 tasks.forEach((task, taskIndex) => {
                     if (task.excludeFromMural) return;
                     if (!selectedTaskIds.has(String(task.id))) return;
-                    const discipline = normalizeDisciplineName(getTaskType(task, group.type));
+                    const discipline = getMuralDiscipline(task, group.type);
                     if (!selectedDisciplines.has(discipline)) return;
                     const tStart = new Date(task.start + "T00:00:00").getTime();
                     const tEndStr = task.arrival ? task.arrival : task.end;
@@ -2175,9 +2175,9 @@
                         const status = getTaskProgressStatus(task, group.type);
                         const expected = status.planned;
                         const actual = status.realized;
-                        const deviation = status.variance;
-                        let devColor = deviation === 0 ? 'text-slate-500' : (deviation > 0 ? 'text-emerald-600' : 'text-rose-600');
-                        let devIcon = deviation === 0 ? '=' : (deviation > 0 ? '▲' : '▼');
+                        const deviation = status.difference;
+                        let devColor = deviation === null ? 'text-slate-400' : (deviation === 0 ? 'text-slate-500' : (deviation > 0 ? 'text-emerald-600' : 'text-rose-600'));
+                        let devIcon = deviation === null ? '—' : (deviation === 0 ? '=' : (deviation > 0 ? '▲' : '▼'));
                         const rowValues = { task, endDate: tEndStr, expected, actual, deviation, deviationColor: devColor, deviationIcon: devIcon };
                         tableRows.push(`<tr class="border-b border-slate-200" data-print-task-id="${escapeHtml(task.id)}"><td class="no-print border border-slate-300 p-2 text-center"><button type="button" onclick="removePrintedTaskRow(this)" class="rounded bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-700 hover:bg-rose-100" aria-label="Remover ${escapeHtml(task.name)} da impressão">Remover</button></td>${visibleTableColumns.map(column => column.render(rowValues)).join('')}</tr>`);
                     }
@@ -2239,7 +2239,7 @@
                                 ) / totalWeight
                                 : null);
                         dataActual.push(actualProg);
-                        dataDeviation.push(actualProg === null ? null : actualProg - plannedProg);
+                        dataDeviation.push(actualProg === null ? null : getPhysicalDeviation(actualProg, plannedProg));
                 });
                 
                 const currentPlanned = totalWeight > 0
@@ -2254,18 +2254,9 @@
                         0
                     ) / totalWeight
                     : 0;
-                const currentDeviation = currentActual - currentPlanned;
-                const currentGrossVariance = filteredTasks.reduce((totals, entry) => {
-                    const status = getTaskProgressStatus(entry.task, entry.group.type, BASE_DATE);
-                    const weightedVariance = (status.realized - status.planned) * entry.weight;
-                    if (weightedVariance < 0) totals.delay += -weightedVariance;
-                    else totals.ahead += weightedVariance;
-                    return totals;
-                }, { delay: 0, ahead: 0 });
-                const currentDelay = totalWeight > 0 ? currentGrossVariance.delay / totalWeight : 0;
-                const currentAhead = totalWeight > 0 ? currentGrossVariance.ahead / totalWeight : 0;
+                const currentDeviation = getPhysicalDeviation(currentActual, currentPlanned);
                 const deviationValues = dataDeviation.filter(value => value !== null).map(Math.abs);
-                const deviationRange = Math.max(10, Math.min(100, Math.ceil((deviationValues.length ? Math.max(...deviationValues) : 0) * 1.25)));
+                const deviationRange = Math.max(10, Math.ceil((deviationValues.length ? Math.max(...deviationValues) : 0) * 1.25));
                 const offscreenCanvas = document.createElement('canvas');
                 offscreenCanvas.width = 800; offscreenCanvas.height = 250;
                 const ctx = offscreenCanvas.getContext('2d');
@@ -2274,7 +2265,7 @@
                     type: 'line', data: { labels: labels, datasets: [
                         { label: 'Planejado físico (%)', data: dataPlanned, borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, fill: false },
                         { label: 'Realizado físico (%)', data: dataActual, borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, spanGaps: true, fill: false },
-                        { label: 'Desvio (p.p.)', data: dataDeviation, borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointStyle: 'rectRot', spanGaps: true, fill: false, yAxisID: 'deviation' }
+                        { label: 'Desvio físico (%)', data: dataDeviation, borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointStyle: 'rectRot', spanGaps: true, fill: false, yAxisID: 'deviation' }
                     ] },
                     options: {
                         responsive: false,
@@ -2282,7 +2273,7 @@
                         devicePixelRatio: 2,
                         scales: {
                             y: { min: 0, max: 100 },
-                            deviation: { type: 'linear', position: 'right', min: -deviationRange, max: deviationRange, title: { display: true, text: 'Desvio (p.p.)' }, grid: { drawOnChartArea: false } }
+                            deviation: { type: 'linear', position: 'right', min: -deviationRange, max: deviationRange, title: { display: true, text: 'Desvio físico (%)' }, grid: { drawOnChartArea: false } }
                         },
                         plugins: {
                             legend: { display: true, position: 'top' },
@@ -2290,8 +2281,7 @@
                                 callbacks: {
                                     label(context) {
                                         const value = Number(context.raw);
-                                        const unit = context.dataset.yAxisID === 'deviation' ? ' p.p.' : '%';
-                                        return `${context.dataset.label}: ${value.toFixed(1)}${unit}`;
+                                        return `${context.dataset.label}: ${value.toFixed(1)}%`;
                                     }
                                 }
                             }
@@ -2306,7 +2296,22 @@
                 chartHtml = `
                     <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; page-break-inside: avoid; border: none;"><tr>
                         <td style="width: 70%; vertical-align: top; padding-right: 20px; border: none;"><h2 class="text-lg font-bold text-slate-800 mb-2 border-b border-slate-200 pb-1">Curva S - Atividades do Período</h2><p class="text-xs text-slate-500 mb-2">${chartHistoryText}</p><div class="bg-white border border-slate-200 p-2 rounded-lg" style="width: 100%; text-align: center;"><img src="${offscreenCanvas.toDataURL("image/png")}" style="width: 100%; max-height: 250px; object-fit: contain; display: block;" class="print-safe-image"></div></td>
-                        <td style="width: 30%; vertical-align: top; border: none;"><div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><div style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço Físico Planejado na data-base</p><p class="text-2xl font-bold text-slate-800">${currentPlanned.toFixed(1)}%</p></div><div class="border-t border-slate-200 pt-2" style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço Físico Realizado</p><p class="text-2xl font-bold text-indigo-600">${currentActual.toFixed(1)}%</p></div><div class="border-t border-slate-200 pt-2" style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Atraso Ponderado</p><p class="text-xl font-bold text-rose-600">${currentDelay.toFixed(2)} p.p.</p></div><div class="border-t border-slate-200 pt-2" style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Adiantamento Ponderado</p><p class="text-xl font-bold text-emerald-600">${currentAhead.toFixed(2)} p.p.</p></div><div class="border-t border-slate-200 pt-2"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Saldo Líquido Atual</p><p class="text-2xl font-bold ${currentDeviation >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${currentDeviation >= 0 ? '+' : ''}${currentDeviation.toFixed(2)} p.p.</p></div></div></td>
+                        <td style="width: 30%; vertical-align: top; border: none;">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div style="margin-bottom: 12px;">
+                                    <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço físico planejado</p>
+                                    <p class="text-2xl font-bold text-slate-800">${currentPlanned.toFixed(1)}%</p>
+                                </div>
+                                <div class="border-t border-slate-200 pt-2" style="margin-bottom: 12px;">
+                                    <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço físico realizado</p>
+                                    <p class="text-2xl font-bold text-indigo-600">${currentActual.toFixed(1)}%</p>
+                                </div>
+                                <div class="border-t border-slate-200 pt-2">
+                                    <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Desvio físico</p>
+                                    <p class="text-2xl font-bold ${currentDeviation >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${currentDeviation >= 0 ? '+' : ''}${currentDeviation.toFixed(2)}%</p>
+                                </div>
+                            </div>
+                        </td>
                     </tr></table>`;
             }
 
@@ -2398,6 +2403,12 @@
         }
 
         function getTaskType(task, parentType) { return task.type || parentType; }
+        function getMuralDiscipline(task, parentType) {
+            const code = getTaskDisplayCode(task);
+            return code.toUpperCase().includes('ME')
+                ? 'Elétrica'
+                : normalizeDisciplineName(getTaskType(task, parentType));
+        }
         function normalizeDisciplineName(type) {
             const name = (type || 'Geral').toString().trim();
             const normalized = name.toLowerCase();
@@ -2420,6 +2431,10 @@
             return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) : 0;
         }
 
+        function getPhysicalDeviation(realized, planned) {
+            return realized - planned;
+        }
+
         function getTaskProgressStatus(task, parentType, reportDate = BASE_DATE, progressSnapshotDate = null) {
             const discipline = normalizeDisciplineName(getTaskType(task, parentType));
             const planned = getExpectedProgress(task, reportDate);
@@ -2438,8 +2453,8 @@
             const realized = parseProgressValue(snapshot
                 ? snapshot.progress
                 : (progressSnapshotDate ? 0 : (discipline === 'Logística' ? task.arrivalProgress : task.progress)));
-            const variance = realized - planned;
-            return { planned, realized, variance, delayed: variance < -0.005 };
+            const difference = realized - planned;
+            return { planned, realized, difference, delayed: difference < -0.005 };
         }
 
         function getWorkingDurationDays(start, finish) {
@@ -2508,7 +2523,7 @@
                 tasks.forEach((task, taskIndex) => {
                     const discipline = normalizeDisciplineName(getTaskType(task, group.type));
                     const weight = taskWeights[taskIndex];
-                    const { realized, planned, variance, delayed } = getTaskProgressStatus(task, group.type, reportDate, progressSnapshotDate);
+                    const { realized, planned, difference, delayed } = getTaskProgressStatus(task, group.type, reportDate, progressSnapshotDate);
                     const totals = result.byDiscipline[discipline] || (result.byDiscipline[discipline] = {
                         totalWeight: 0,
                         realizedWeighted: 0,
@@ -2526,12 +2541,12 @@
                     result.overall.plannedWeighted += planned * weight;
                     if (delayed) {
                         totals.delayedTaskCount++;
-                        totals.delayedWeighted += -variance * weight;
+                        totals.delayedWeighted += -difference * weight;
                         result.overall.delayedTaskCount++;
-                        result.overall.delayedWeighted += -variance * weight;
-                    } else if (variance > 0.005) {
-                        totals.aheadWeighted += variance * weight;
-                        result.overall.aheadWeighted += variance * weight;
+                        result.overall.delayedWeighted += -difference * weight;
+                    } else if (difference > 0.005) {
+                        totals.aheadWeighted += difference * weight;
+                        result.overall.aheadWeighted += difference * weight;
                     }
                 });
             });
@@ -2760,7 +2775,7 @@
 
             const globalPerc = getWeightedPercent(progressTotals.overall, 'realizedWeighted');
             const plannedPerc = getWeightedPercent(progressTotals.overall, 'plannedWeighted');
-            const deviation = Number((globalPerc - plannedPerc).toFixed(2));
+            const deviation = Number(getPhysicalDeviation(globalPerc, plannedPerc).toFixed(2));
             const delayedTaskCount = progressTotals.overall.delayedTaskCount;
             const weightedDelay = progressTotals.overall.totalWeight > 0
                 ? progressTotals.overall.delayedWeighted / progressTotals.overall.totalWeight
@@ -2795,7 +2810,7 @@
                 execStatus.innerHTML = "<i class='fa-solid fa-triangle-exclamation mr-1'></i> Em Atraso";
             }
 
-            document.getElementById('deviation-value').innerText = `${deviation > 0 ? '+' : ''}${deviation.toFixed(2)} p.p.`;
+            document.getElementById('deviation-value').innerText = `${deviation > 0 ? '+' : ''}${deviation.toFixed(2)}%`;
             const devContainer = document.getElementById('deviation-container');
             const devValueText = document.getElementById('deviation-value-text');
             const devIcon = document.getElementById('deviation-icon');
@@ -2957,7 +2972,7 @@
                     meta.data.forEach((point, index) => {
                         const value = dataset.data[index];
                         if (!point || index !== lastValueIndex || value === null || value === undefined || !Number.isFinite(Number(value))) return;
-                        const unit = dataset.yAxisID === 'deviation' ? ' p.p.' : '%';
+                        const unit = '%';
                         const seriesName = dataset.label.split(' ')[0];
                         const label = `${seriesName} ${Number(value).toFixed(1)}${unit}`;
                         const labelOffset = datasetIndex === 2 ? -14 : 14;
@@ -2983,7 +2998,7 @@
                     datasets: [
                         { label: 'Planejado físico (%)', data: [], borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, fill: false, tension: 0.25 },
                         { label: 'Realizado físico (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25 },
-                        { label: 'Desvio (p.p.)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointStyle: 'rectRot', spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' }
+                        { label: 'Desvio físico (%)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointStyle: 'rectRot', spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' }
                     ]
                 },
                 options: {
@@ -3002,12 +3017,12 @@
                             position: 'right',
                             min: -10,
                             max: 10,
-                            title: { display: true, text: 'Desvio (p.p.)' },
+                            title: { display: true, text: 'Desvio físico (%)' },
                             grid: {
                                 drawOnChartArea: true,
                                 color: context => context.tick.value === 0 ? 'rgba(225, 29, 72, 0.25)' : 'transparent'
                             },
-                            ticks: { callback: value => `${value} p.p.` }
+                            ticks: { callback: value => `${value}%` }
                         }
                     },
                     plugins: {
@@ -3015,8 +3030,7 @@
                             callbacks: {
                                 label(context) {
                                     const value = Number(context.raw);
-                                    const unit = context.dataset.yAxisID === 'deviation' ? ' p.p.' : '%';
-                                    return `${context.dataset.label}: ${value.toFixed(1)}${unit}`;
+                                    return `${context.dataset.label}: ${value.toFixed(1)}%`;
                                 }
                             }
                         }
@@ -3080,12 +3094,14 @@
                     : date.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }));
                 planned.push(plannedProgress);
                 actual.push(actualProgress);
-                const currentDeviation = actualProgress === null ? null : actualProgress - plannedProgress;
+                const currentDeviation = actualProgress === null
+                    ? null
+                    : getPhysicalDeviation(actualProgress, plannedProgress);
                 deviation.push(currentDeviation);
                 if (currentDeviation !== null) deviations.push(Math.abs(currentDeviation));
             });
             const maxDeviation = deviations.length ? Math.max(...deviations) : 0;
-            const deviationRange = Math.max(10, Math.min(100, Math.ceil(maxDeviation * 1.25)));
+            const deviationRange = Math.max(10, Math.ceil(maxDeviation * 1.25));
             return { labels, planned, actual, deviation, deviationRange };
         }
 
@@ -3239,7 +3255,7 @@
                         const status = getTaskProgressStatus(task, group.type);
                         const planned = status.planned;
                         const prog = status.realized;
-                        const deviation = status.variance;
+                        const deviation = status.difference;
                         html += `
                             <div class="flex flex-col p-2.5 rounded bg-white border border-slate-200 shadow-sm">
                                 <div class="flex items-start justify-between mb-1.5 gap-2">
@@ -3247,7 +3263,7 @@
                                     <div class="text-right shrink-0">
                                         <span class="block text-[9px] text-slate-500">Planejado <b>${planned.toFixed(1)}%</b></span>
                                         <span class="block text-[9px] text-indigo-700">Realizado <b>${prog.toFixed(1)}%</b></span>
-                                        <span class="block text-[9px] ${deviation >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Desvio <b>${deviation >= 0 ? '+' : ''}${deviation.toFixed(1)} p.p.</b></span>
+                                        <span class="block text-[9px] ${deviation >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Desvio <b>${deviation >= 0 ? '+' : ''}${deviation.toFixed(1)}%</b></span>
                                     </div>
                                 </div>
                                 <div class="text-[10px] text-slate-500 font-medium flex items-center gap-1.5 mt-1 border-t border-slate-100 pt-1.5"><i class="fa-regular fa-calendar text-slate-400"></i> ${formatDate(task.start)} a ${formatDate(taskEndStr)}</div>
