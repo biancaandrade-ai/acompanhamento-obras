@@ -2383,28 +2383,27 @@
 
         function getExpectedProgress(task, dateObj) {
             if (!task || !task.start || !(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return 0;
-            const current = dateObj.getTime();
             const startValue = parseExcelDate(task.start);
             const finishValue = parseExcelDate(task.arrival || task.end || task.start);
             if (!startValue || !finishValue) return 0;
+            if (finishValue < startValue) return 0;
+            const currentDate = getScheduleDateKey(dateObj);
+            if (currentDate < startValue) return 0;
+            if (currentDate >= finishValue) return 100;
 
-            const start = new Date(`${startValue}T00:00:00`).getTime();
-            const finish = new Date(`${finishValue}T23:59:59`).getTime();
-            if (!Number.isFinite(start) || !Number.isFinite(finish)) return 0;
-            if (current < start) return 0;
-            if (current >= finish) return 100;
-
-            const totalDuration = getTaskDurationDays(task);
+            const totalDuration = getCalendarDurationDays(startValue, finishValue);
             if (totalDuration <= 0) return 0;
-
-            const elapsedDate = new Date(Math.min(current, finish));
-            const elapsedDateValue = [
-                elapsedDate.getFullYear(),
-                String(elapsedDate.getMonth() + 1).padStart(2, '0'),
-                String(elapsedDate.getDate()).padStart(2, '0')
-            ].join('-');
-            const elapsedDuration = getWorkingDurationDays(startValue, elapsedDateValue);
+            const elapsedDuration = getCalendarDurationDays(startValue, currentDate);
             return Math.min(100, Math.max(0, (elapsedDuration / totalDuration) * 100));
+        }
+
+        function getCalendarDurationDays(start, finish) {
+            const startValue = parseExcelDate(start);
+            const finishValue = parseExcelDate(finish);
+            if (!startValue || !finishValue || finishValue < startValue) return 0;
+            const startTime = Date.parse(`${startValue}T00:00:00Z`);
+            const finishTime = Date.parse(`${finishValue}T00:00:00Z`);
+            return Math.floor((finishTime - startTime) / 86400000) + 1;
         }
 
         function getTaskType(task, parentType) { return task.type || parentType; }
@@ -2476,10 +2475,7 @@
         }
 
         function getTaskDurationDays(task) {
-            const importedDuration = parseScheduleDuration(task.durationDays ?? task.duration);
-            return importedDuration === null
-                ? getWorkingDurationDays(task.start, task.arrival || task.end)
-                : importedDuration;
+            return getCalendarDurationDays(task.start, task.arrival || task.end);
         }
 
         function getTaskDurationWeights(group) {
