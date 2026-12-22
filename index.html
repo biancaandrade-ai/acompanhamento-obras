@@ -353,14 +353,14 @@
     <!-- Gerenciar Cronograma Modal -->
     <div id="schedule-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto hidden z-50 fade-in border border-slate-200">
         <div class="flex justify-between items-start mb-4"><h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-file-invoice text-indigo-600 mr-2"></i> Alimentar cronograma</h3><button onclick="closeScheduleModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button></div>
-        <p class="text-sm text-slate-600 mb-4">Atualize as atividades existentes e inclua as novas que estiverem na planilha. Os dados são validados antes de serem salvos e sincronizados com os demais dispositivos. Em planilhas com abas datadas, a aba mais recente é selecionada automaticamente.</p>
+        <p class="text-sm text-slate-600 mb-4">Atualize as atividades existentes e inclua as novas que estiverem na planilha. Os dados são validados antes de serem salvos e sincronizados com os demais dispositivos. A última aba válida do arquivo define os dados atuais; abas anteriores datadas formam o histórico.</p>
         <div role="tablist" aria-label="Forma de alimentar o cronograma" class="flex border-b border-slate-200 mb-4">
             <button id="schedule-tab-excel" type="button" role="tab" aria-selected="true" aria-controls="schedule-panel-excel" onclick="showScheduleInputTab('excel')" class="flex-1 px-3 py-2 text-sm font-semibold text-emerald-700 border-b-2 border-emerald-700">Planilha Excel</button>
             <button id="schedule-tab-project" type="button" role="tab" aria-selected="false" aria-controls="schedule-panel-project" onclick="showScheduleInputTab('project')" class="flex-1 px-3 py-2 text-sm font-semibold text-slate-500 border-b-2 border-transparent">MS Project</button>
         </div>
         <section id="schedule-panel-excel" role="tabpanel" aria-labelledby="schedule-tab-excel">
             <div class="rounded-lg border border-indigo-200 bg-indigo-50/60 p-4 space-y-3">
-                <p class="text-xs text-slate-700">Envie um cronograma Excel com <strong>Nome da Tarefa, Início, Término e % Concluída</strong>. Abas datadas formam o histórico do realizado; a mais recente (por exemplo, <strong>07.12.2026</strong> ou <strong>2026-12-07</strong>) define as datas e o avanço atuais e atualiza nomes de equipamentos com correspondência segura. As datas das atividades podem estar no formato DD/MM/AAAA ou DD.MM.AAAA. Com uma única aba, realizado e desvio aparecem apenas na data-base. Também reconhece o relatório semanal pelas abas <strong>Embarque e produção</strong> e <strong>Situação das Etapas</strong>.</p>
+                <p class="text-xs text-slate-700">Envie um cronograma Excel com <strong>Nome da Tarefa, Início, Término e % Concluída</strong>. Abas anteriores datadas formam o histórico do realizado; a última aba válida do arquivo define as datas e o avanço atuais e atualiza nomes de equipamentos com correspondência segura. As datas das atividades podem estar no formato DD/MM/AAAA ou DD.MM.AAAA. Com uma única aba, realizado e desvio aparecem apenas na data-base. Também reconhece o relatório semanal pelas abas <strong>Embarque e produção</strong> e <strong>Situação das Etapas</strong>.</p>
                 <input type="file" id="import-file" accept=".json,.txt,.tsv,.csv,.xls,.xlsx,.xml" class="hidden" onchange="importSchedule(event)">
                 <button type="button" onclick="document.getElementById('import-file').click()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-upload"></i> Selecionar planilha Excel</button>
                 <button type="button" onclick="exportScheduleToExcel()" class="w-full bg-white hover:bg-slate-50 text-slate-800 font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 border border-slate-300"><i class="fa-solid fa-file-excel text-emerald-700"></i> Baixar modelo Excel do cronograma</button>
@@ -1372,7 +1372,7 @@
         }
 
         function getScheduleSheets(workbook, XLSX) {
-            const scheduleSheets = (workbook.SheetNames || []).map(name => {
+            const scheduleSheets = (workbook.SheetNames || []).map((name, index) => {
                 const rows = XLSX.utils.sheet_to_json(workbook.Sheets[name], {
                     header: 1,
                     raw: true,
@@ -1384,12 +1384,16 @@
                 } catch {
                     return null;
                 }
-                return { name, rows, date: parseScheduleSheetDate(name) };
+                return { name, rows, date: parseScheduleSheetDate(name), index };
             }).filter(Boolean);
 
             const datedSheets = scheduleSheets.filter(sheet => sheet.date && !Number.isNaN(sheet.date.getTime()));
-            if (datedSheets.length) return datedSheets.sort((left, right) => left.date - right.date);
-            return scheduleSheets.length ? [scheduleSheets[scheduleSheets.length - 1]] : [];
+            if (!scheduleSheets.length) return [];
+            const latestSheet = scheduleSheets[scheduleSheets.length - 1];
+            const historySheets = datedSheets
+                .filter(sheet => sheet !== latestSheet)
+                .sort((left, right) => left.date - right.date || left.index - right.index);
+            return [...historySheets, latestSheet];
         }
 
         function parseTabDelimitedSchedule(text) {
