@@ -48,7 +48,7 @@
         .executive-kpi-value { color: var(--brand-navy); font-size: 2rem; font-weight: 700; letter-spacing: -.05em; line-height: 1; margin-top: .65rem; }
         .executive-kpi-hint { color: #8a98a5; font-size: .68rem; margin-top: .4rem; }
         .kpi-icon { align-items: center; background: #eef3e8; border-radius: .7rem; color: var(--brand-green); display: flex; height: 2.2rem; justify-content: center; position: absolute; right: 1rem; top: 1rem; width: 2.2rem; }
-        #deviation-container { border-radius: .9rem; min-height: 116px; }
+        #deviation-container { border-radius: .9rem; min-height: 132px; }
         #deviation-container.deviation-positive { background: #f0f7e8; border-color: #d6e5c4; }
         #deviation-container.deviation-negative { background: #fff1f1; border-color: #f1d0d0; }
         #deviation-container.deviation-mixed { background: #fff8e6; border-color: #f6dfa3; }
@@ -201,9 +201,9 @@
                 </div>
                 <div onclick="openDetailsModal('deviation')" class="executive-kpi-card cursor-pointer" id="deviation-container" title="Ver atividades atrasadas">
                     <span class="kpi-icon"><i class="fa-solid fa-scale-balanced"></i></span>
-                    <p class="executive-kpi-label" id="deviation-label">Desvio líquido atual</p>
+                    <p class="executive-kpi-label" id="deviation-label">Saldo líquido (realizado − previsto)</p>
                     <p class="executive-kpi-value" id="deviation-value-text"><i class="fa-solid fa-arrow-trend-down" id="deviation-icon"></i><span id="deviation-value">0%</span></p>
-                    <p class="executive-kpi-hint" id="deviation-hint">Diferença líquida entre realizado e previsto</p>
+                    <p class="executive-kpi-hint leading-4" id="deviation-hint">Diferença líquida entre realizado e previsto</p>
                 </div>
                 <div class="executive-kpi-card">
                     <span class="kpi-icon"><i class="fa-solid fa-people-group"></i></span>
@@ -301,7 +301,7 @@
                 <!-- Gráfico Curva S -->
                 <div class="surface-card bg-white rounded-xl shadow-sm p-5 border border-slate-200 flex flex-col w-full">
                     <h2 class="text-lg font-bold text-slate-800 mb-2"><i class="fa-solid fa-chart-line mr-2 text-emerald-700"></i>Curva S da obra</h2>
-                    <p class="text-xs text-slate-500 mb-3">Exibe somente três linhas globais: planejado, realizado e desvio (realizado menos planejado). Os avanços são ponderados pela duração das atividades; o desvio é mostrado em pontos percentuais.</p>
+                    <p class="text-xs text-slate-500 mb-3">Exibe planejado e realizado, além do saldo líquido e dos atrasos/adiantamentos ponderados. O saldo líquido é realizado menos planejado; os atrasos não são ocultados pelos adiantamentos.</p>
                     <div class="relative w-full h-[320px]">
                         <canvas id="sCurveChart"></canvas>
                     </div>
@@ -370,7 +370,7 @@
         </section>
         <section id="schedule-panel-project" role="tabpanel" aria-labelledby="schedule-tab-project" class="hidden">
             <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
-                <p class="text-xs text-slate-700">No MS Project, exporte o cronograma em <strong>XML</strong> (Arquivo → Exportar → XML) para importar datas planejadas e % concluída. O arquivo binário <strong>.mpp não é lido diretamente</strong>. Você também pode copiar as colunas <strong>ID, Nome da Tarefa, Duração, Início, Término e % Concluída</strong> e colar abaixo.</p>
+                <p class="text-xs text-slate-700">Sempre que adicionar atividades no MS Project, exporte o cronograma atualizado em <strong>XML</strong> (Arquivo → Exportar → XML) e importe aqui. As novas atividades serão incluídas no dashboard junto com as atualizações de datas e progresso. O arquivo binário <strong>.mpp não sincroniza automaticamente</strong>. Você também pode copiar as colunas <strong>ID, Nome da Tarefa, Duração, Início, Término e % Concluída</strong> e colar abaixo.</p>
                 <input type="file" id="project-import-file" accept=".xml,.txt,.tsv" class="hidden" onchange="importSchedule(event)">
                 <button type="button" onclick="document.getElementById('project-import-file').click()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg px-4 py-3 transition-colors flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-file-arrow-up"></i> Selecionar XML do MS Project</button>
                 <label for="schedule-paste" class="block text-xs font-semibold text-slate-700">Ou cole as atividades copiadas do Project</label>
@@ -535,7 +535,7 @@
                     { id: "1.2.13", name: "1.2.13 Acabamento do Secador", progress: 0, workers: 0, start: "2026-11-06", end: "2026-11-13", deps: ["1.2.12"] },
                     { id: "1.2.14", name: "1.2.14 Montagem elétrica - Fase 1", type: "Elétrica", progress: 0, workers: 0, start: "2026-11-16", end: "2026-12-09", deps: ["1.2.13"] },
                     { id: "1.2.15", name: "1.2.15 Montagem elétrica - Fase 2", type: "Elétrica", progress: 0, workers: 0, start: "2026-12-14", end: "2026-12-19", deps: ["1.2.14"] },
-                    { id: "1.2.16", name: "1.2.16 Correia transp conv ct24 (descarga)", progress: 0, workers: 0, start: "2026-12-15", end: "2026-12-18", deps: ["1.2.13"] },
+                    { id: "1.2.16", name: "1.2.16 Correia transp conv ct24 (descarga)", progress: 0, workers: 0, start: "2026-12-15", end: "2026-12-18", deps: ["1.2.13"], excludeFromMural: true },
                     { id: "1.2.17", name: "1.2.17 Instalação do medidor de umidade", type: "Automação", progress: 0, workers: 0, start: "2027-02-10", end: "2027-02-15", deps: ["1.2.16"] },
                     { id: "1.2.18", name: "1.2.18 Montagem elétrica da CT - Descarga", type: "Elétrica", progress: 0, workers: 0, start: "2026-12-19", end: "2027-01-02", deps: ["1.2.16"] },
                     { id: "1.2.19", name: "1.2.19 Testes dos Medidores da copagás", type: "Automação", progress: 100, workers: 0, start: "2026-11-03", end: "2026-11-04", deps: [] },
@@ -698,6 +698,7 @@
             }
         ];
 
+        canonicalizeEquipmentData(projectData);
 
         // --- SISTEMA DE COMPARTILHAMENTO DE ESTADO VIA URL E LOCALSTORAGE ---
         function generateStateString() {
@@ -795,7 +796,7 @@
                 g.tasks.forEach(t => {
                     const status = getTaskProgressStatus(t, g.type);
                     if (status.delayed) {
-                        delayedTasks.push(`- ${t.name} (Real: ${status.realized.toFixed(1)}% | Prev: ${status.planned.toFixed(1)}%)`);
+                        delayedTasks.push(`- ${t.name} [Código/Tag: ${getTaskDisplayCode(t) || 'não informado'}] (Real: ${status.realized.toFixed(1)}% | Prev: ${status.planned.toFixed(1)}%)`);
                     }
                 });
             });
@@ -1125,6 +1126,11 @@
             })[character]);
         }
 
+        function renderTaskCodeTag(task) {
+            const code = getTaskDisplayCode(task);
+            return `<span class="inline-flex mt-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold"><span class="mr-1">Código/Tag:</span><span class="font-mono">${escapeHtml(code || 'não informado')}</span></span>`;
+        }
+
         function prepareScheduleImport(rows, currentData) {
             const columns = getScheduleImportColumns(rows);
             const activities = rows.slice(columns.headerIndex + 1).filter(row => row.some(cell => String(cell ?? '').trim()));
@@ -1246,15 +1252,38 @@
                         const groupName = normalizeScheduleTaskName(group.name);
                         return sectionName.includes(groupName) || groupName.includes(sectionName);
                     });
-                    if (sectionMatches.length === 1) {
-                        currentGroup = sectionMatches[0];
-                    } else if (sectionName.includes('interligacao')) {
-                        currentGroup = updatedData.find(group => normalizeScheduleTaskName(group.name).includes('interligacao')) || currentGroup;
-                    } else if (sectionName.includes('torres') && sectionName.includes('elev')) {
-                        currentGroup = updatedData.find(group => {
+                    let matchedGroup = sectionMatches.length === 1 ? sectionMatches[0] : null;
+                    if (!matchedGroup && sectionName.includes('interligacao')) {
+                        matchedGroup = updatedData.find(group => normalizeScheduleTaskName(group.name).includes('interligacao')) || null;
+                    } else if (!matchedGroup && sectionName.includes('torres') && sectionName.includes('elev')) {
+                        matchedGroup = updatedData.find(group => {
                             const groupName = normalizeScheduleTaskName(group.name);
                             return groupName.includes('torres') && groupName.includes('elev');
-                        }) || currentGroup;
+                        }) || null;
+                    }
+                    if (matchedGroup) {
+                        currentGroup = matchedGroup;
+                    } else {
+                        const sectionId = columns.id >= 0 ? String(row[columns.id] || '').trim() : '';
+                        const baseGroupId = `plan-import-group-${(sectionId || sectionName).replace(/[^a-z0-9_-]/gi, '-')}`;
+                        currentGroup = updatedData.find(group => group.id === baseGroupId);
+                        if (!currentGroup) {
+                            let groupId = baseGroupId;
+                            let suffix = 2;
+                            while (updatedData.some(group => group.id === groupId)) {
+                                groupId = `${baseGroupId}-${suffix++}`;
+                            }
+                            const sectionType = normalizeDisciplineName(sourceName);
+                            currentGroup = {
+                                id: groupId,
+                                name: sourceName.trim(),
+                                type: ['Civil', 'Mecânica', 'Elétrica', 'Automação', 'Pneumática', 'Logística'].includes(sectionType)
+                                    ? sectionType
+                                    : 'Geral',
+                                tasks: []
+                            };
+                            updatedData.push(currentGroup);
+                        }
                     }
                     return;
                 }
@@ -1380,51 +1409,101 @@
             if (!tasks.length) throw new Error('Não encontrei atividades no XML do MS Project.');
             const getValue = (element, name) =>
                 element.getElementsByTagNameNS('*', name)[0]?.textContent?.trim() || '';
-            const rows = [['ID', 'Nome da Tarefa', 'Duração', 'Início', 'Término', '% Concluída', 'Resumo', 'Nível']];
-            tasks.forEach(task => rows.push([
-                getValue(task, 'ID'),
-                getValue(task, 'Name'),
-                getValue(task, 'Duration'),
-                getValue(task, 'Start'),
-                getValue(task, 'Finish'),
-                getValue(task, 'PercentComplete'),
-                getValue(task, 'Summary'),
-                getValue(task, 'OutlineLevel')
-            ]));
+            const rows = [['UID', 'Código', 'Nome da Tarefa', 'Duração', 'Início', 'Término', '% Concluída', 'Resumo', 'Nível', 'Modo da tarefa', 'Predecessoras']];
+            tasks.forEach(task => {
+                const outlineNumber = getValue(task, 'OutlineNumber');
+                const outlineLevel = getValue(task, 'OutlineLevel');
+                const depth = outlineNumber
+                    ? outlineNumber.split('.').length
+                    : Math.max(1, Number(outlineLevel) || 1);
+                const indentation = depth <= 1 ? 0 : (depth - 1) * 4 + 1;
+                const text1 = Array.from(task.getElementsByTagNameNS('*', 'ExtendedAttribute'))
+                    .find(attribute => getValue(attribute, 'FieldID') === '188743731');
+                const predecessorIds = Array.from(task.getElementsByTagNameNS('*', 'PredecessorUID'))
+                    .map(predecessor => predecessor.textContent.trim())
+                    .filter(Boolean)
+                    .join(',');
+                rows.push([
+                    getValue(task, 'UID') || getValue(task, 'ID'),
+                    getValue(task, 'Text1') || (text1 ? getValue(text1, 'Value') : ''),
+                    `${' '.repeat(indentation)}${getValue(task, 'Name')}`,
+                    getValue(task, 'Duration'),
+                    getValue(task, 'Start'),
+                    getValue(task, 'Finish'),
+                    getValue(task, 'PercentComplete'),
+                    getValue(task, 'Summary'),
+                    outlineLevel,
+                    getValue(task, 'TaskMode'),
+                    predecessorIds
+                ]);
+            });
             return rows;
         }
 
         const reportTagTaskIds = {
             'PLACA CHUMB': ['1.3.1'],
+            'PLACAS': ['1.3.1'],
+            'EMBA-PLACAS': ['1.3.1'],
             'SIP1': ['1.3.2'],
+            'SP1': ['1.3.2'],
+            'EMBA-SP1': ['1.3.2'],
             'AEP1': ['1.3.3'],
+            'EMBA- AEP1': ['1.3.3'],
+            'EMBA-AEP1': ['1.3.3'],
             'PSR4': ['1.3.4'],
-            'TRP6': ['1.3.5'],
-            'TRP7': ['1.3.6'],
-            'TRP8': ['1.3.7'],
+            'EMBA-PSR4': ['1.3.4'],
+            'TRP6': ['1.3.6'],
+            'TRP7': ['1.3.7'],
+            'TRP8': ['1.3.5'],
+            'EMBA-TRP6': ['1.3.6'],
+            'EMBA-TRP7': ['1.3.7'],
+            'EMBA-TRP8': ['1.3.5'],
             'CTP7': ['1.3.8'],
+            'EMBA-CTP7': ['1.3.8'],
             'CTP4': ['1.3.9'],
+            'EMBA-CTP4': ['1.3.9'],
             'CTP5': ['1.3.10'],
+            'EMBA-CTP5': ['1.3.10'],
             'CTP6': ['1.3.11'],
+            'EMBA-CTP6': ['1.3.11'],
             'PSR2': ['1.3.12'],
+            'EMBA-PSR2': ['1.3.12'],
             'TRP3': ['1.3.13'],
+            'EMBA-TRP3': ['1.3.13'],
             'TRP4': ['1.3.14'],
+            'EMBA-TRP4': ['1.3.14'],
             'CTP2': ['1.3.15'],
+            'EMBA-CTP2': ['1.3.15'],
             'PSR1': ['1.3.16'],
+            'EMBA-PSR1': ['1.3.16'],
             'TRP1': ['1.3.17', '1.3.18'],
+            'EMBA-TRP1': ['1.3.17', '1.3.18'],
             'TRP2': ['1.3.19'],
+            'EMBA-TRP2': ['1.3.19'],
             'CTP1': ['1.3.20'],
+            'EMBA-CTP1': ['1.3.20'],
             'OUTROS': ['1.3.21'],
+            'TRIP1_TRP2': ['1.3.21'],
+            'EMBA-TRIP1_TRP2': ['1.3.21'],
             'TRM2': ['1.3.22'],
+            'EMBA-TRM2': ['1.3.22'],
             'TRM1': ['1.3.23'],
+            'EMBA-TRM1': ['1.3.23'],
             'ELV1': ['1.3.24'],
+            'EMBA-ELV1': ['1.3.24'],
             'ELV3': ['1.3.25'],
+            'EMBA-ELV3': ['1.3.25'],
             'ELV2': ['1.3.26'],
+            'EMBA-ELV2': ['1.3.26'],
             'PSR3': ['1.3.27'],
+            'EMBA-PSR3': ['1.3.27'],
             'TRP5': ['1.3.28'],
+            'EMBA-TRP5': ['1.3.28'],
             'CTP3': ['1.3.29'],
+            'EMBA-CTP3': ['1.3.29'],
             'ACS': ['1.3.30'],
             'ACESS': ['1.3.30'],
+            'EMBA-ACESS': ['1.3.30'],
             'KIT_PIN': [],
             'PRÉ-MONT': []
         };
@@ -1438,8 +1517,8 @@
             const candidates = reportTagTaskIds[cleanTag] || [];
             let targetIds = candidates;
 
-            if (cleanTag === 'TRP1' && cleanDescription.includes('5250')) targetIds = ['1.3.18'];
-            if (cleanTag === 'TRP1' && cleanDescription.includes('3000')) targetIds = ['1.3.17'];
+            if ((cleanTag === 'TRP1' || cleanTag === 'EMBA-TRP1') && cleanDescription.includes('5250')) targetIds = ['1.3.18'];
+            if ((cleanTag === 'TRP1' || cleanTag === 'EMBA-TRP1') && cleanDescription.includes('3000')) targetIds = ['1.3.17'];
             if (cleanTag === 'ELV1') targetIds = ['1.3.24'];
             if (cleanTag === 'ELV3') targetIds = ['1.3.25'];
             if (cleanTag === 'ELV2') targetIds = ['1.3.26'];
@@ -1463,30 +1542,79 @@
 
         function canonicalizeEquipmentData(data) {
             if (!Array.isArray(data)) return data;
-            const tagByTaskId = {
-                '1.5.4': 'TRP6', '1.5.5': 'TRP7', '1.5.6': 'TRP8',
-                '1.6.4': 'TRP3', '1.6.5': 'TRP4',
-                '1.8.4': 'TRP1', '1.8.5': 'TRP1', '1.8.6': 'TRP2',
-                '1.9.3': 'TRM1', '1.9.4': 'TRM2',
-                '1.10.4': 'TRP5'
+            const equipmentByTaskId = {
+                '1.3.1': { code: 'EMBA-PLACAS', name: '1.3.1 Placa/chumb ancoragem silo/torres/elevador - proj 202600216' },
+                '1.3.2': { code: 'EMBA-SP1', name: '1.3.2 Silo elevado a1016 fundo conico 45 - proj 202600216' },
+                '1.3.3': { code: 'EMBA-AEP1', name: '1.3.3 Funil + aeracao 18% - a1016 elev - proj 202600216' },
+                '1.3.4': { code: 'EMBA-PSR4', name: '1.3.4 Pass fech 4500 x 38000 c/2 transp lat - proj 202600216' },
+                '1.3.5': { code: 'EMBA-TRP8', name: '1.3.5 Torre 1000 x 2830 x 17m - proj 202600216' },
+                '1.3.6': { code: 'EMBA-TRP6', name: '1.3.6 Torre 1000 x 2830 x 17m - proj 202600216' },
+                '1.3.7': { code: 'EMBA-TRP7', name: '1.3.7 Torre 1000 x 2830 x 17m - proj 202600216' },
+                '1.3.8': { code: 'EMBA-CTP7', name: '1.3.8 Correia transp conv ct24 36.0 m - proj 202600216' },
+                '1.3.9': { code: 'EMBA-CTP4', name: '1.3.9 Correia transp conv ct24 09.0 m - proj 202600216 (descarga sp1)' },
+                '1.3.10': { code: 'EMBA-CTP5', name: '1.3.10 Correia transp conv ct24 15.0 m - proj 202600216 (descarga sp1)' },
+                '1.3.11': { code: 'EMBA-CTP6', name: '1.3.11 Correia transp conv ct24 08.0 m - proj 202600216 (descarga secador)' },
+                '1.3.12': { code: 'EMBA-PSR2', name: '1.3.12 Pass ab 4400 x 15000 - proj 202600216' },
+                '1.3.13': { code: 'EMBA-TRP3', name: '1.3.13 Torre 1000 x 2000 x 7.1 m - proj 202600216' },
+                '1.3.14': { code: 'EMBA-TRP4', name: '1.3.14 Torre 1000 x 2000 x 7.1 m - proj 202600216' },
+                '1.3.15': { code: 'EMBA-CTP2', name: '1.3.15 Correia transp conv ct24 19.0 m - proj 202600216' },
+                '1.3.16': { code: 'EMBA-PSR1', name: '1.3.16 Pass ab 5000 x 15000 c/2 transp lat - proj 202600216' },
+                '1.3.17': { code: 'EMBA-TRP1', name: '1.3.17 Torre 1000 x 3000 x 6000 - proj 202600216' },
+                '1.3.18': { code: 'EMBA-TRP1', name: '1.3.18 Torre 1000 x 5250 x 8000 - proj 202600216' },
+                '1.3.19': { code: 'EMBA-TRP2', name: '1.3.19 Torre 500 x 2350 x 8000 - proj 202600216' },
+                '1.3.20': { code: 'EMBA-CTP1', name: '1.3.20 Correia transp conv ct24 10.0 m - proj 202600216' },
+                '1.3.21': { code: 'EMBA-TRIP1_TRP2', name: '1.3.21 Lote pecas - carro despejo fixo - tripper ct24 - manual' },
+                '1.3.22': { code: 'EMBA-TRM2', name: '1.3.22 Torre met 5.0m x 5.0m x 41m p/estaim elev - proj 202600216' },
+                '1.3.23': { code: 'EMBA-TRM1', name: '1.3.23 Torre met 2.5m x 3.0m x 40,6m p/estaim elev - proj 202600216' },
+                '1.3.24': { code: 'EMBA-ELV1', name: '1.3.24 Elevador caneca sps ec17 120t/h 39.0m - proj 202600216' },
+                '1.3.25': { code: 'EMBA-ELV3', name: '1.3.25 Elevador caneca sps ec17 80t/h 30.0m - proj 202600216' },
+                '1.3.26': { code: 'EMBA-ELV2', name: '1.3.26 Elevador caneca sps ec17 80t/h 41.0m - proj 202600216' },
+                '1.3.27': { code: 'EMBA-PSR3', name: '1.3.27 Pass ab 4000 X 9260 c/2 transp cent - proj 202600216' },
+                '1.3.28': { code: 'EMBA-TRP5', name: '1.3.28 Torre 1000 x 1700 x 5000 - proj 202600216' },
+                '1.3.29': { code: 'EMBA-CTP3', name: '1.3.29 Correia transp conv ct24 06.5 m - proj 202600216' },
+                '1.3.30': { code: 'EMBA-ACESS', name: '1.3.30 Lote de tubulação' },
+                '1.4.2': { code: 'TS', name: '1.4.2 Teto do silo' },
+                '1.4.3': { code: 'CS', name: '1.4.3 Corpo do silo' },
+                '1.4.4': { code: 'AEP1', name: '1.4.4 Funil + aeracao 18% - a1016 elev - proj 202600216' },
+                '1.4.5': { code: 'CTP4', name: '1.4.5 Correia transp conv ct24 09.0 m - proj 202600216 (descarga sp1)' },
+                '1.4.6': { code: 'CTP5', name: '1.4.6 Correia transp conv ct24 15.0 m - proj 202600216 (descarga sp1)' },
+                '1.5.3': { code: 'PSR4', name: '1.5.3 Pass fech 4500 x 38000 c/2 transp lat - proj 202600216' },
+                '1.5.4': { code: 'TRP6', name: '1.5.4 Torre 1000 x 2830 x 17m - proj 202600216' },
+                '1.5.5': { code: 'TRP7', name: '1.5.5 Torre 1000 x 2830 x 17m - proj 202600216' },
+                '1.5.6': { code: 'TRP8', name: '1.5.6 Torre 1000 x 2830 x 17m - proj 202600216' },
+                '1.5.7': { code: 'CTP7', name: '1.5.7 Correia transp conv ct24 36.0 m - proj 202600216' },
+                '1.6.3': { code: 'PASR2', name: '1.6.3 Pass ab 4400 x 15000 - proj 202600216' },
+                '1.6.4': { code: 'TRP3', name: '1.6.4 Torre 1000 x 2000 x 7.1 m - proj 202600216' },
+                '1.6.5': { code: 'TRP4', name: '1.6.5 Torre 1000 x 2000 x 7.1 m - proj 202600216' },
+                '1.6.6': { code: 'CTP2', name: '1.6.6 Correia transp conv ct24 19.0 m - proj 202600216' },
+                '1.7.2': { code: 'TRIP1', name: '1.7.2 Lote pecas - carro despejo fixo - tripper ct24 - manual' },
+                '1.7.3': { code: 'TRIP2', name: '1.7.3 Lote pecas - carro despejo fixo - tripper ct24 - manual' },
+                '1.8.3': { code: 'PASR1', name: '1.8.3 Pass ab 5000 x 15000 c/2 transp lat - proj 202600216' },
+                '1.8.4': { code: 'TRP1', name: '1.8.4 Torre 1000 x 3000 x 6000 - proj 202600216' },
+                '1.8.5': { code: 'TRP1', name: '1.8.5 Torre 1000 x 5250 x 8000 - proj 202600216' },
+                '1.8.6': { code: 'TRP2', name: '1.8.6 Torre 500 x 2350 x 8000 - proj 202600216' },
+                '1.8.7': { code: 'CTP1', name: '1.8.7 Correia transp conv ct24 10.0 m - proj 202600216' },
+                '1.9.3': { code: 'TRM1', name: '1.9.3 Torre met 2.5m x 3.0m x 40.6 m p/estaim elev - proj 202600216' },
+                '1.9.4': { code: 'TRM2', name: '1.9.4 Torre met 5.0m x 5.0m x 41m p/estaim elev - proj 202600216' },
+                '1.9.5': { code: 'ELV1', name: '1.9.5 Elevador caneca sps ec17 120t/h 39.0m - proj 202600216 (Carrega - Silo Pulmão)' },
+                '1.9.6': { code: 'ELV3', name: '1.9.6 Elevador caneca sps ec17 80t/h 30.0m - proj 202600216 ( Descarrega Silo pulmão)' },
+                '1.9.7': { code: 'ELV2', name: '1.9.7 Elevador caneca sps ec17 80t/h 41.0m - proj 202600216 ( Descarrega Secador)' },
+                '1.10.3': { code: 'PASR3', name: '1.10.3 Pass ab 4000 x 9260 c/2 transp cent - proj 202600216' },
+                '1.10.4': { code: 'TRP5', name: '1.10.4 Torre 1000 x 1700 x 5000 - proj 202600216' },
+                '1.10.5': { code: 'CTP3', name: '1.10.5 Correia transp conv ct24 06.5 m - proj 202600216' }
             };
-            Object.entries(reportTagTaskIds).forEach(([tag, taskIds]) => {
-                (taskIds || []).forEach(taskId => {
-                    if (!tagByTaskId[taskId]) tagByTaskId[taskId] = tag;
-                });
-            });
 
             data.forEach(group => {
                 (group.tasks || []).forEach(task => {
-                    if (typeof task.name === 'string') {
+                    const equipment = equipmentByTaskId[String(task.id || '')];
+                    if (equipment) {
+                        task.name = equipment.name;
+                        task.code = equipment.code;
+                        task.tag = equipment.code;
+                    } else if (typeof task.name === 'string') {
                         task.name = task.name
                             .replace(/torr+e/gi, 'Torre')
                             .replace(/\s+\([abc]\)\s*$/i, '');
-                    }
-                    const canonicalTag = tagByTaskId[String(task.id || '')];
-                    if (canonicalTag) {
-                        task.code = canonicalTag;
-                        task.tag = canonicalTag;
                     }
                 });
             });
@@ -1753,9 +1881,12 @@
                 };
                 reader.readAsArrayBuffer(file);
             } else if (ext === 'xml') {
-                reader.onload = function(e) {
+                Swal.fire({ title: 'Lendo cronograma do MS Project...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
+                reader.onload = async function(e) {
                     try {
-                        applyScheduleRows(parseProjectXml(e.target.result));
+                        const rows = parseProjectXml(e.target.result);
+                        const result = prepareProjectPlanImport(rows, projectData, BASE_DATE);
+                        await applyProjectPlanData(result, file.name, 1);
                     } catch (error) {
                         console.error('Falha ao ler XML do MS Project:', error);
                         Swal.fire('Erro', error.message || 'Falha ao processar o XML do MS Project.', 'error');
@@ -1789,7 +1920,9 @@
         // --- SISTEMA DE FOTOS RAPIDO ---
         window.openPhotoModal = function(taskId, taskName) {
             currentPhotoTaskId = taskId;
-            document.getElementById('photo-modal-title').innerText = `Imagens: ${taskName}`;
+            const task = projectData.flatMap(group => group.tasks || []).find(item => String(item.id) === String(taskId));
+            const codeLabel = task ? ` · Código/Tag: ${getTaskDisplayCode(task) || 'não informado'}` : '';
+            document.getElementById('photo-modal-title').innerText = `Imagens: ${taskName}${codeLabel}`;
             document.getElementById('photo-modal').classList.remove('hidden');
             renderPhotos();
         }
@@ -1860,8 +1993,8 @@
                             <div class="flex justify-between items-start gap-4">
                                 <div class="flex-1">
                                     <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">${item.group.name}</span>
-                                    <p class="text-sm font-bold text-slate-800">${item.task.name}</p>
-                                    ${getTaskDisplayCode(item.task) ? `<span class="inline-flex mt-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold">${escapeHtml(getTaskDisplayCode(item.task))}</span>` : ''}
+                                    <p class="text-sm font-bold text-slate-800">${escapeHtml(item.task.name)}</p>
+                                    ${renderTaskCodeTag(item.task)}
                                 </div>
                                 <div class="text-right flex items-center gap-4 bg-white border border-slate-100 px-3 py-2 rounded-lg shadow-sm shrink-0">
                                     <div class="text-center pr-3 border-r border-slate-100">
@@ -1915,6 +2048,7 @@
             const items = [];
             projectData.forEach(group => {
                 (group.tasks || []).forEach(task => {
+                    if (task.excludeFromMural) return;
                     const discipline = normalizeDisciplineName(getTaskType(task, group.type));
                     if (!selectedDisciplines.has(discipline)) return;
                     const code = getTaskDisplayCode(task);
@@ -1923,16 +2057,11 @@
                     items.push({ task, discipline, code });
                 });
             });
-            items.sort((left, right) => {
-                const leftCode = left.code || left.task.id || '';
-                const rightCode = right.code || right.task.id || '';
-                return leftCode.localeCompare(rightCode, 'pt-BR', { numeric: true });
-            });
             list.innerHTML = items.length
                 ? items.map(({ task, discipline, code }) =>
                     `<label class="flex items-start gap-2 p-2 text-xs text-slate-700 bg-white hover:bg-slate-50 cursor-pointer">
                         <input type="checkbox" class="mural-task mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" value="${escapeHtml(task.id)}" ${!hasExistingSelection || existingSelection.has(String(task.id)) ? 'checked' : ''} onchange="updateMuralAllTasksState()">
-                        <span class="min-w-0"><span class="font-bold text-slate-800">${escapeHtml(code || task.id)}</span><span class="block text-slate-600 truncate">${escapeHtml(task.name)}</span><span class="text-[9px] uppercase text-slate-400">${escapeHtml(discipline)}</span></span>
+                        <span class="min-w-0">${renderTaskCodeTag(task)}<span class="block text-slate-600 truncate">${escapeHtml(task.name)}</span><span class="text-[9px] uppercase text-slate-400">${escapeHtml(discipline)}</span></span>
                     </label>`
                 ).join('')
                 : '<div class="p-4 text-center text-xs text-slate-400">Nenhuma atividade encontrada.</div>';
@@ -2000,7 +2129,6 @@
             
             const tableRows = [];
             const filteredTasks = [];
-            const codeCollator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
             const tableColumns = {
                 code: {
                     header: '<th class="border border-slate-300 p-3 text-center">Cód.</th>',
@@ -2008,7 +2136,7 @@
                 },
                 activity: {
                     header: '<th class="border border-slate-300 p-3">Atividade</th>',
-                    render: ({ task }) => `<td class="border border-slate-300 p-3 font-semibold text-slate-800">${escapeHtml(task.name)}</td>`
+                    render: ({ task }) => `<td class="border border-slate-300 p-3 font-semibold text-slate-800">${escapeHtml(task.name)}<br>${renderTaskCodeTag(task)}</td>`
                 },
                 period: {
                     header: '<th class="border border-slate-300 p-3 text-center">Período</th>',
@@ -2028,12 +2156,13 @@
                 }
             };
             const visibleTableColumns = selectedColumns.map(column => tableColumns[column]).filter(Boolean);
-            let htmlTable = `<table class="w-full text-left border-collapse border border-slate-300 mb-8"><thead><tr class="bg-slate-200 text-slate-800 uppercase text-xs tracking-wider">${visibleTableColumns.map(column => column.header).join('')}</tr></thead><tbody class="text-sm">`;
+            let htmlTable = `<table class="w-full text-left border-collapse border border-slate-300 mb-8"><thead><tr class="bg-slate-200 text-slate-800 uppercase text-xs tracking-wider"><th class="no-print border border-slate-300 p-2 text-center normal-case">Ação</th>${visibleTableColumns.map(column => column.header).join('')}</tr></thead><tbody class="text-sm">`;
 
             projectData.forEach(group => {
                 const tasks = Array.isArray(group.tasks) ? group.tasks : [];
                 const taskWeights = getTaskDurationWeights(group);
                 tasks.forEach((task, taskIndex) => {
+                    if (task.excludeFromMural) return;
                     if (!selectedTaskIds.has(String(task.id))) return;
                     const discipline = normalizeDisciplineName(getTaskType(task, group.type));
                     if (!selectedDisciplines.has(discipline)) return;
@@ -2050,25 +2179,13 @@
                         let devColor = deviation === 0 ? 'text-slate-500' : (deviation > 0 ? 'text-emerald-600' : 'text-rose-600');
                         let devIcon = deviation === 0 ? '=' : (deviation > 0 ? '▲' : '▼');
                         const rowValues = { task, endDate: tEndStr, expected, actual, deviation, deviationColor: devColor, deviationIcon: devIcon };
-                        const taskCode = getTaskDisplayCode(task) ||
-                            String(task.name || '').match(/^\s*(\d+(?:\.\d+)+)\b/)?.[1] ||
-                            task.id ||
-                            task.name;
-                        tableRows.push({
-                            code: taskCode,
-                            name: task.name,
-                            html: `<tr class="border-b border-slate-200">${visibleTableColumns.map(column => column.render(rowValues)).join('')}</tr>`
-                        });
+                        tableRows.push(`<tr class="border-b border-slate-200" data-print-task-id="${escapeHtml(task.id)}"><td class="no-print border border-slate-300 p-2 text-center"><button type="button" onclick="removePrintedTaskRow(this)" class="rounded bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-700 hover:bg-rose-100" aria-label="Remover ${escapeHtml(task.name)} da impressão">Remover</button></td>${visibleTableColumns.map(column => column.render(rowValues)).join('')}</tr>`);
                     }
                 });
             });
-
-            tableRows.sort((left, right) =>
-                codeCollator.compare(left.code, right.code) || codeCollator.compare(left.name, right.name)
-            );
             htmlTable += tableRows.length
-                ? tableRows.map(row => row.html).join('')
-                : `<tr><td colspan="${visibleTableColumns.length}" class="p-6 text-center text-slate-500">Nenhuma atividade agendada.</td></tr>`;
+                ? tableRows.join('')
+                : `<tr><td colspan="${visibleTableColumns.length + 1}" class="p-6 text-center text-slate-500">Nenhuma atividade agendada.</td></tr>`;
             htmlTable += `</tbody></table>`;
 
             let chartHtml = '';
@@ -2098,7 +2215,7 @@
                         if (!chartDates.has(dateKey)) chartDates.set(dateKey, new Date(`${dateKey}T12:00:00`));
                 });
                 const chartPoints = [...chartDates.entries()].sort((left, right) => left[0].localeCompare(right[0]));
-                const labels = [], dataPlanned = [], dataActual = [], dataDeviation = [];
+                const labels = [], dataPlanned = [], dataActual = [], dataDeviation = [], dataDelay = [], dataAhead = [];
                 const totalWeight = filteredTasks.reduce((total, entry) => total + entry.weight, 0);
 
                 chartPoints.forEach(([dateKey, d]) => {
@@ -2123,6 +2240,22 @@
                                 : null);
                         dataActual.push(actualProg);
                         dataDeviation.push(actualProg === null ? null : actualProg - plannedProg);
+                        if (actualProg === null) {
+                            dataDelay.push(null);
+                            dataAhead.push(null);
+                        } else {
+                            const snapshotDate = hasSnapshot ? d : BASE_DATE;
+                            const grossVariance = filteredTasks.reduce((totals, entry) => {
+                                const planned = getExpectedProgress(entry.task, d);
+                                const realized = getTaskProgressStatus(entry.task, entry.group.type, snapshotDate, hasSnapshot ? d : null).realized;
+                                const weightedVariance = (realized - planned) * entry.weight;
+                                if (weightedVariance < 0) totals.delay += -weightedVariance;
+                                else totals.ahead += weightedVariance;
+                                return totals;
+                            }, { delay: 0, ahead: 0 });
+                            dataDelay.push(totalWeight > 0 ? grossVariance.delay / totalWeight : 0);
+                            dataAhead.push(totalWeight > 0 ? grossVariance.ahead / totalWeight : 0);
+                        }
                 });
                 
                 const currentPlanned = totalWeight > 0
@@ -2138,7 +2271,16 @@
                     ) / totalWeight
                     : 0;
                 const currentDeviation = currentActual - currentPlanned;
-                const deviationValues = dataDeviation.filter(value => value !== null).map(Math.abs);
+                const currentGrossVariance = filteredTasks.reduce((totals, entry) => {
+                    const status = getTaskProgressStatus(entry.task, entry.group.type, BASE_DATE);
+                    const weightedVariance = (status.realized - status.planned) * entry.weight;
+                    if (weightedVariance < 0) totals.delay += -weightedVariance;
+                    else totals.ahead += weightedVariance;
+                    return totals;
+                }, { delay: 0, ahead: 0 });
+                const currentDelay = totalWeight > 0 ? currentGrossVariance.delay / totalWeight : 0;
+                const currentAhead = totalWeight > 0 ? currentGrossVariance.ahead / totalWeight : 0;
+                const deviationValues = [...dataDeviation, ...dataDelay, ...dataAhead].filter(value => value !== null).map(Math.abs);
                 const deviationRange = Math.max(10, Math.min(100, Math.ceil((deviationValues.length ? Math.max(...deviationValues) : 0) * 1.25)));
                 const offscreenCanvas = document.createElement('canvas');
                 offscreenCanvas.width = 800; offscreenCanvas.height = 250;
@@ -2148,7 +2290,9 @@
                     type: 'line', data: { labels: labels, datasets: [
                         { label: 'Planejado (%)', data: dataPlanned, borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, fill: false },
                         { label: 'Realizado (%)', data: dataActual, borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, spanGaps: true, fill: false },
-                        { label: 'Desvio (p.p.)', data: dataDeviation, borderColor: '#e11d48', backgroundColor: '#e11d48', borderWidth: 2, pointRadius: 3, pointStyle: 'rectRot', spanGaps: true, fill: false, yAxisID: 'deviation' }
+                        { label: 'Saldo líquido (p.p.)', data: dataDeviation, borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointStyle: 'rectRot', spanGaps: true, fill: false, yAxisID: 'deviation' },
+                        { label: 'Atraso ponderado (p.p.)', data: dataDelay, borderColor: '#dc2626', backgroundColor: '#dc2626', borderDash: [6, 3], borderWidth: 2, pointRadius: 2, spanGaps: true, fill: false, yAxisID: 'deviation' },
+                        { label: 'Adiantamento ponderado (p.p.)', data: dataAhead, borderColor: '#059669', backgroundColor: '#059669', borderDash: [2, 3], borderWidth: 2, pointRadius: 2, spanGaps: true, fill: false, yAxisID: 'deviation' }
                     ] },
                     options: {
                         responsive: false,
@@ -2156,7 +2300,7 @@
                         devicePixelRatio: 2,
                         scales: {
                             y: { min: 0, max: 100 },
-                            deviation: { type: 'linear', position: 'right', min: -deviationRange, max: deviationRange, grid: { drawOnChartArea: false } }
+                            deviation: { type: 'linear', position: 'right', min: -deviationRange, max: deviationRange, title: { display: true, text: 'Saldo, atraso e adiantamento (p.p.)' }, grid: { drawOnChartArea: false } }
                         },
                         plugins: {
                             legend: { display: true, position: 'top' },
@@ -2180,7 +2324,7 @@
                 chartHtml = `
                     <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; page-break-inside: avoid; border: none;"><tr>
                         <td style="width: 70%; vertical-align: top; padding-right: 20px; border: none;"><h2 class="text-lg font-bold text-slate-800 mb-2 border-b border-slate-200 pb-1">Curva S - Atividades do Período</h2><p class="text-xs text-slate-500 mb-2">${chartHistoryText}</p><div class="bg-white border border-slate-200 p-2 rounded-lg" style="width: 100%; text-align: center;"><img src="${offscreenCanvas.toDataURL("image/png")}" style="width: 100%; max-height: 250px; object-fit: contain; display: block;" class="print-safe-image"></div></td>
-                        <td style="width: 30%; vertical-align: top; border: none;"><div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><div style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço Físico Planejado na data-base</p><p class="text-2xl font-bold text-slate-800">${currentPlanned.toFixed(1)}%</p></div><div class="border-t border-slate-200 pt-2" style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço Físico Realizado</p><p class="text-2xl font-bold text-indigo-600">${currentActual.toFixed(1)}%</p></div><div class="border-t border-slate-200 pt-2"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Desvio Atual</p><p class="text-2xl font-bold ${currentDeviation >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${currentDeviation >= 0 ? '+' : ''}${currentDeviation.toFixed(2)} p.p.</p></div></div></td>
+                        <td style="width: 30%; vertical-align: top; border: none;"><div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><div style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço Físico Planejado na data-base</p><p class="text-2xl font-bold text-slate-800">${currentPlanned.toFixed(1)}%</p></div><div class="border-t border-slate-200 pt-2" style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Avanço Físico Realizado</p><p class="text-2xl font-bold text-indigo-600">${currentActual.toFixed(1)}%</p></div><div class="border-t border-slate-200 pt-2" style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Atraso Ponderado</p><p class="text-xl font-bold text-rose-600">${currentDelay.toFixed(2)} p.p.</p></div><div class="border-t border-slate-200 pt-2" style="margin-bottom: 12px;"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Adiantamento Ponderado</p><p class="text-xl font-bold text-emerald-600">${currentAhead.toFixed(2)} p.p.</p></div><div class="border-t border-slate-200 pt-2"><p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Saldo Líquido Atual</p><p class="text-2xl font-bold ${currentDeviation >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${currentDeviation >= 0 ? '+' : ''}${currentDeviation.toFixed(2)} p.p.</p></div></div></td>
                     </tr></table>`;
             }
 
@@ -2210,6 +2354,10 @@
             document.querySelector('main').classList.add('hidden'); document.querySelector('nav').classList.add('hidden');
             document.getElementById('print-area').classList.remove('hidden');
             window.scrollTo(0, 0);
+        }
+        window.removePrintedTaskRow = function(button) {
+            const row = button.closest('tr[data-print-task-id]');
+            if (row) row.remove();
         }
         window.closePrintPreview = function() {
             document.body.classList.remove('printing-mode');
@@ -2242,7 +2390,7 @@
         }
 
         function getExpectedProgress(task, dateObj) {
-            if (!task.start) return 0;
+            if (!task || !task.start || !(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return 0;
             const current = dateObj.getTime();
             const startValue = parseExcelDate(task.start);
             const finishValue = parseExcelDate(task.arrival || task.end || task.start);
@@ -2251,7 +2399,7 @@
             const start = new Date(`${startValue}T00:00:00`).getTime();
             const finish = new Date(`${finishValue}T23:59:59`).getTime();
             if (!Number.isFinite(start) || !Number.isFinite(finish)) return 0;
-            if (current <= start) return 0;
+            if (current < start) return 0;
             if (current >= finish) return 100;
 
             const totalDuration = getTaskDurationDays(task);
@@ -2282,9 +2430,12 @@
 
         function parseProgressValue(value) {
             if (value === undefined || value === null || value === '') return 0;
-            if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+            if (typeof value === 'number') {
+                if (!Number.isFinite(value)) return 0;
+                return Math.min(100, Math.max(0, value));
+            }
             const parsed = parseFloat(value.toString().replace('%', '').replace(',', '.').trim());
-            return Number.isFinite(parsed) ? parsed : 0;
+            return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) : 0;
         }
 
         function getTaskProgressStatus(task, parentType, reportDate = BASE_DATE, progressSnapshotDate = null) {
@@ -2325,14 +2476,14 @@
         function getTaskDurationDays(task) {
             const importedDuration = parseScheduleDuration(task.durationDays ?? task.duration);
             return importedDuration === null
-                ? getWorkingDurationDays(task.start, task.end || task.arrival)
+                ? getWorkingDurationDays(task.start, task.arrival || task.end)
                 : importedDuration;
         }
 
         function getTaskDurationWeights(group) {
             const tasks = Array.isArray(group.tasks) ? group.tasks : [];
             if (!tasks.length) return [];
-            return tasks.map(task => {
+            const taskWeights = tasks.map(task => {
                 const manualWeight = task.weight === undefined || task.weight === null
                     ? null
                     : Number(task.weight);
@@ -2341,6 +2492,16 @@
                 }
                 return getTaskDurationDays(task);
             });
+            const totalTaskWeight = taskWeights.reduce((total, weight) => total + weight, 0);
+            const configuredGroupWeight = group.weight === undefined || group.weight === null
+                ? null
+                : Number(group.weight);
+            const groupWeight = Number.isFinite(configuredGroupWeight) && configuredGroupWeight >= 0
+                ? configuredGroupWeight
+                : totalTaskWeight;
+            return totalTaskWeight > 0
+                ? taskWeights.map(weight => weight * groupWeight / totalTaskWeight)
+                : taskWeights;
         }
 
         function calculateProgressTotals(data, reportDate = BASE_DATE, progressSnapshotDate = null) {
@@ -2350,7 +2511,8 @@
                     realizedWeighted: 0,
                     plannedWeighted: 0,
                     delayedTaskCount: 0,
-                    delayedWeighted: 0
+                    delayedWeighted: 0,
+                    aheadWeighted: 0
                 },
                 byDiscipline: {}
             };
@@ -2370,7 +2532,8 @@
                         realizedWeighted: 0,
                         plannedWeighted: 0,
                         delayedTaskCount: 0,
-                        delayedWeighted: 0
+                        delayedWeighted: 0,
+                        aheadWeighted: 0
                     });
 
                     totals.totalWeight += weight;
@@ -2384,6 +2547,9 @@
                         totals.delayedWeighted += -variance * weight;
                         result.overall.delayedTaskCount++;
                         result.overall.delayedWeighted += -variance * weight;
+                    } else if (variance > 0.005) {
+                        totals.aheadWeighted += variance * weight;
+                        result.overall.aheadWeighted += variance * weight;
                     }
                 });
             });
@@ -2520,8 +2686,8 @@
                                                         ${isDelayed ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 uppercase border border-rose-200"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Atrasada</span>` : ''}
                                                         ${hasInterference ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-700 uppercase border border-orange-200"><i class="fa-solid fa-link-slash mr-1"></i>Interferência Logística</span>` : ''}
                                                     </div>
-                                                    <p class="text-sm font-bold text-slate-800 truncate" title="${task.name}">${task.name}</p>
-                                                    ${getTaskDisplayCode(task) ? `<span class="inline-flex mt-1 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold" title="Código do equipamento">${escapeHtml(getTaskDisplayCode(task))}</span>` : ''}
+                                                    <p class="text-sm font-bold text-slate-800 truncate" title="${escapeHtml(task.name)}">${escapeHtml(task.name)}</p>
+                                                    ${renderTaskCodeTag(task)}
                                                     <div class="text-[11px] text-slate-500 mt-1.5 flex flex-wrap items-center gap-2 bg-white inline-flex px-2 py-1 rounded border border-slate-100">
                                                         <span class="text-indigo-600 font-semibold"><i class="fa-regular fa-circle-play mr-1"></i> ${task.start.split('-').reverse().join('/')}</span>
                                                         <i class="fa-solid fa-arrow-right text-slate-300 text-[10px]"></i>
@@ -2617,29 +2783,33 @@
             const weightedDelay = progressTotals.overall.totalWeight > 0
                 ? progressTotals.overall.delayedWeighted / progressTotals.overall.totalWeight
                 : 0;
+            const weightedAhead = progressTotals.overall.totalWeight > 0
+                ? progressTotals.overall.aheadWeighted / progressTotals.overall.totalWeight
+                : 0;
             const delayedTaskLabel = delayedTaskCount === 1 ? 'atividade abaixo do plano' : 'atividades abaixo do plano';
+            const executiveDelayLabel = delayedTaskCount === 1 ? 'atividade atrasada' : 'atividades atrasadas';
 
             document.getElementById('global-percent').innerText = `${globalPerc.toFixed(1)}%`;
             document.getElementById('global-progress-bar').style.width = `${Math.max(0, Math.min(globalPerc, 100))}%`;
             document.getElementById('planned-progress').innerText = `${plannedPerc.toFixed(1)}%`;
             document.getElementById('actual-progress-kpi').innerText = `${globalPerc.toFixed(1)}%`;
-            document.getElementById('deviation-hint').innerText = delayedTaskCount > 0
-                ? `${delayedTaskCount} ${delayedTaskLabel} · atraso ponderado: ${weightedDelay.toFixed(2)} p.p.`
-                : 'Nenhuma atividade abaixo do plano';
+            document.getElementById('deviation-hint').innerHTML = delayedTaskCount > 0
+                ? `<span class="block font-bold text-amber-800">ATRASADO · ${delayedTaskCount} ${delayedTaskLabel}</span><span class="block">Atraso ponderado: ${weightedDelay.toFixed(2)} p.p. · adiantamento: ${weightedAhead.toFixed(2)} p.p.</span>`
+                : '<span class="block font-semibold text-emerald-700">NO PRAZO · nenhuma atividade abaixo do plano</span>';
             
             const execStatus = document.getElementById('executive-status');
             execStatus.classList.remove('hidden');
-            if (deviation === 0 && delayedTaskCount > 0) {
-                execStatus.className = "hidden md:flex text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shadow-sm bg-amber-100 text-amber-800 border border-amber-300";
-                execStatus.innerHTML = "<i class='fa-solid fa-triangle-exclamation mr-1'></i> Atrasos pontuais";
+            if (delayedTaskCount > 0) {
+                execStatus.className = "flex text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shadow-sm bg-rose-100 text-rose-800 border border-rose-300";
+                execStatus.innerHTML = `<i class='fa-solid fa-triangle-exclamation mr-1'></i> Atrasado · ${delayedTaskCount} ${executiveDelayLabel}`;
             } else if (deviation === 0) {
-                execStatus.className = "hidden md:flex text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shadow-sm bg-slate-100 text-slate-600 border border-slate-200";
+                execStatus.className = "flex text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shadow-sm bg-slate-100 text-slate-600 border border-slate-200";
                 execStatus.innerHTML = "<i class='fa-solid fa-check mr-1'></i> No Prazo";
             } else if (deviation >= 0) {
-                execStatus.className = "hidden md:flex text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shadow-sm bg-emerald-100 text-emerald-700 border border-emerald-300";
+                execStatus.className = "flex text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shadow-sm bg-emerald-100 text-emerald-700 border border-emerald-300";
                 execStatus.innerHTML = "<i class='fa-solid fa-arrow-trend-up mr-1'></i> Adiantado";
             } else {
-                execStatus.className = "hidden md:flex text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shadow-sm bg-rose-100 text-rose-700 border border-rose-300";
+                execStatus.className = "flex text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider shadow-sm bg-rose-100 text-rose-700 border border-rose-300";
                 execStatus.innerHTML = "<i class='fa-solid fa-triangle-exclamation mr-1'></i> Em Atraso";
             }
 
@@ -2649,7 +2819,7 @@
             const devIcon = document.getElementById('deviation-icon');
             const devLabel = document.getElementById('deviation-label');
 
-            if (deviation === 0 && delayedTaskCount > 0) {
+            if (delayedTaskCount > 0) {
                 devContainer.className = "executive-kpi-card cursor-pointer deviation-mixed";
                 devLabel.className = "executive-kpi-label";
                 devValueText.className = "executive-kpi-value deviation-mixed flex items-center gap-2";
@@ -2796,6 +2966,7 @@
                 ctx.textBaseline = 'middle';
 
                 chart.data.datasets.forEach((dataset, datasetIndex) => {
+                    if (datasetIndex > 2) return;
                     const meta = chart.getDatasetMeta(datasetIndex);
                     let lastValueIndex = -1;
                     dataset.data.forEach((value, index) => {
@@ -2830,7 +3001,9 @@
                     datasets: [
                         { label: 'Planejado (%)', data: [], borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, fill: false, tension: 0.25 },
                         { label: 'Realizado (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25 },
-                        { label: 'Desvio (p.p.)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointStyle: 'rectRot', spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' }
+                        { label: 'Saldo líquido (p.p.)', data: [], borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointStyle: 'rectRot', spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' },
+                        { label: 'Atraso ponderado (p.p.)', data: [], borderColor: '#dc2626', backgroundColor: '#dc2626', borderDash: [6, 3], borderWidth: 2, pointRadius: 2, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' },
+                        { label: 'Adiantamento ponderado (p.p.)', data: [], borderColor: '#059669', backgroundColor: '#059669', borderDash: [2, 3], borderWidth: 2, pointRadius: 2, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' }
                     ]
                 },
                 options: {
@@ -2849,7 +3022,7 @@
                             position: 'right',
                             min: -10,
                             max: 10,
-                            title: { display: true, text: 'Desvio (p.p.)' },
+                            title: { display: true, text: 'Saldo, atraso e adiantamento (p.p.)' },
                             grid: {
                                 drawOnChartArea: true,
                                 color: context => context.tick.value === 0 ? 'rgba(225, 29, 72, 0.25)' : 'transparent'
@@ -2912,6 +3085,8 @@
             const planned = [];
             const actual = [];
             const deviation = [];
+            const delay = [];
+            const ahead = [];
             const deviations = [];
             const baseDateKey = getScheduleDateKey(BASE_DATE);
 
@@ -2922,6 +3097,7 @@
                 const actualProgress = point.isSnapshot || dateKey === baseDateKey
                     ? getWeightedPercent(totals, 'realizedWeighted')
                     : null;
+                const hasActual = actualProgress !== null;
                 labels.push(point.isSnapshot
                     ? date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
                     : date.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }));
@@ -2929,11 +3105,16 @@
                 actual.push(actualProgress);
                 const currentDeviation = actualProgress === null ? null : actualProgress - plannedProgress;
                 deviation.push(currentDeviation);
+                delay.push(hasActual && totals.totalWeight > 0 ? totals.delayedWeighted / totals.totalWeight : null);
+                ahead.push(hasActual && totals.totalWeight > 0 ? totals.aheadWeighted / totals.totalWeight : null);
                 if (currentDeviation !== null) deviations.push(Math.abs(currentDeviation));
+                if (hasActual && totals.totalWeight > 0) {
+                    deviations.push(totals.delayedWeighted / totals.totalWeight, totals.aheadWeighted / totals.totalWeight);
+                }
             });
             const maxDeviation = deviations.length ? Math.max(...deviations) : 0;
             const deviationRange = Math.max(10, Math.min(100, Math.ceil(maxDeviation * 1.25)));
-            return { labels, planned, actual, deviation, deviationRange };
+            return { labels, planned, actual, deviation, delay, ahead, deviationRange };
         }
 
         function updateChart() {
@@ -2943,6 +3124,8 @@
             sCurveChart.data.datasets[0].data = curve.planned;
             sCurveChart.data.datasets[1].data = curve.actual;
             sCurveChart.data.datasets[2].data = curve.deviation;
+            sCurveChart.data.datasets[3].data = curve.delay;
+            sCurveChart.data.datasets[4].data = curve.ahead;
             sCurveChart.options.scales.deviation.min = -curve.deviationRange;
             sCurveChart.options.scales.deviation.max = curve.deviationRange;
             sCurveChart.update('none');
@@ -2989,14 +3172,14 @@
                             radarContainer.innerHTML += `
                                 <div class="p-2.5 rounded bg-rose-50 border border-rose-100 shadow-sm mb-2">
                                     <span class="text-[10px] font-bold text-rose-600 uppercase mb-0.5 block"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Atrasada</span>
-                                    <span class="text-xs text-slate-800 font-bold block">${task.name}</span>
+                                    <span class="text-xs text-slate-800 font-bold block">${escapeHtml(task.name)}</span>${renderTaskCodeTag(task)}
                                     <div class="text-[10px] mt-1 text-slate-600 font-medium">Realizado: ${task.progress}% | Previsto: ${expected}%</div>
                                 </div>`;
                         } else if (task.progress < 100 && new Date(task.start) <= BASE_DATE) {
                             radarContainer.innerHTML += `
                                 <div class="p-2.5 rounded bg-indigo-50 border border-indigo-100 shadow-sm mb-2">
                                     <span class="text-[10px] font-bold text-indigo-600 uppercase mb-0.5 block"><i class="fa-solid fa-clock mr-1"></i> Em andamento</span>
-                                    <span class="text-xs text-slate-800 font-bold block">${task.name}</span>
+                                    <span class="text-xs text-slate-800 font-bold block">${escapeHtml(task.name)}</span>${renderTaskCodeTag(task)}
                                     <div class="text-[10px] mt-1 text-slate-600 font-medium">Progresso Atual: ${task.progress}%</div>
                                 </div>`;
                         }
@@ -3008,7 +3191,7 @@
 
             logisticsItems.sort((a, b) => new Date(a.arrival) - new Date(b.arrival));
             logisticsItems.forEach(task => {
-                const arrProg = task.arrivalProgress || 0;
+                const arrProg = parseProgressValue(task.arrivalProgress);
                 const isArrived = arrProg === 100;
                 const hasInterference = new Date(task.arrival).getTime() > new Date(task.start).getTime() && !isArrived;
                 
@@ -3020,8 +3203,8 @@
                 logisticsContainer.innerHTML += `
                     <div class="p-2.5 rounded border shadow-sm mb-2 transition-all ${cardClasses}">
                         <div class="flex items-start justify-between mb-1.5 gap-2">
-                            <div class="flex-1">${headerLabel}<span class="text-xs text-slate-800 font-bold block">${task.name.replace(/^\d+\.\d+\.\d+\s/, '')}</span></div>
-                            <span class="text-xs font-bold ${isArrived ? 'text-emerald-600' : 'text-slate-600'} bg-white px-2 py-1 rounded border">${arrProg}%</span>
+                            <div class="flex-1 min-w-0">${headerLabel}<span class="text-xs text-slate-800 font-bold block">${escapeHtml(task.name.replace(/^\d+\.\d+\.\d+\s/, ''))}</span>${renderTaskCodeTag(task)}</div>
+                            <span class="shrink-0 text-right bg-white px-2 py-1 rounded border"><span class="block text-[9px] font-semibold uppercase text-slate-500">Realizado</span><span class="text-xs font-bold ${isArrived ? 'text-emerald-600' : 'text-slate-700'}">${arrProg}%</span></span>
                         </div>
                         <div class="text-[10px] text-slate-600 font-medium mt-1 pt-1.5 flex justify-between border-t border-black/5">
                             <span>Req: ${formatDate(task.start)}</span>
@@ -3051,7 +3234,7 @@
                     html += `
                         <div class="relative">
                             <div class="absolute w-2.5 h-2.5 ${task.deps && task.deps.length === 0 ? 'bg-indigo-500' : 'bg-slate-300'} rounded-full -left-[27px] top-1 ring-4 ring-white"></div>
-                            <p class="text-xs font-bold ${task.progress === 100 ? 'text-emerald-600 line-through opacity-60' : 'text-slate-800'}">${task.name}</p>
+                            <p class="text-xs font-bold ${task.progress === 100 ? 'text-emerald-600 line-through opacity-60' : 'text-slate-800'}">${escapeHtml(task.name)}</p>${renderTaskCodeTag(task)}
                             <p class="text-[10px] text-slate-500 mt-0.5"><i class="fa-solid fa-link text-slate-400 mr-1"></i> ${depsText}</p>
                         </div>`;
                 });
@@ -3087,12 +3270,10 @@
                         const planned = status.planned;
                         const prog = status.realized;
                         const deviation = status.variance;
-                        const code = getTaskDisplayCode(task);
-
                         html += `
                             <div class="flex flex-col p-2.5 rounded bg-white border border-slate-200 shadow-sm">
                                 <div class="flex items-start justify-between mb-1.5 gap-2">
-                                    <div class="flex-1"><div class="flex flex-wrap gap-1 mb-1.5"><span class="text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${badgeColor}">${tType}</span><span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">${group.name}</span>${code ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(code)}</span>` : ''}</div><span class="text-xs text-slate-800 font-bold block leading-tight">${escapeHtml(task.name)}</span></div>
+                                    <div class="flex-1"><div class="flex flex-wrap gap-1 mb-1.5"><span class="text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${badgeColor}">${tType}</span><span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">${group.name}</span></div><span class="text-xs text-slate-800 font-bold block leading-tight">${escapeHtml(task.name)}</span>${renderTaskCodeTag(task)}</div>
                                     <div class="text-right shrink-0">
                                         <span class="block text-[9px] text-slate-500">Planejado <b>${planned.toFixed(1)}%</b></span>
                                         <span class="block text-[9px] text-indigo-700">Realizado <b>${prog.toFixed(1)}%</b></span>
