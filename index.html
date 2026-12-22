@@ -201,7 +201,7 @@
                 </div>
                 <div onclick="openDetailsModal('deviation')" class="executive-kpi-card cursor-pointer" id="deviation-container" title="Ver atividades atrasadas">
                     <span class="kpi-icon"><i class="fa-solid fa-scale-balanced"></i></span>
-                    <p class="executive-kpi-label" id="deviation-label">Desvio físico (realizado − planejado)</p>
+                    <p class="executive-kpi-label" id="deviation-label">Desvio líquido (realizado − planejado)</p>
                     <p class="executive-kpi-value" id="deviation-value-text"><i class="fa-solid fa-arrow-trend-down" id="deviation-icon"></i><span id="deviation-value">0%</span></p>
                     <p class="executive-kpi-hint leading-4" id="deviation-hint">Diferença líquida entre realizado e previsto</p>
                 </div>
@@ -2270,7 +2270,7 @@
                     type: 'line', data: { labels: labels, datasets: [
                         { label: 'Planejado físico (%)', data: dataPlanned, borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, fill: false },
                         { label: 'Realizado físico (%)', data: dataActual, borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, spanGaps: true, fill: false },
-                        { label: 'Desvio físico (%)', data: dataDeviation, borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointStyle: 'rectRot', spanGaps: true, fill: false, yAxisID: 'deviation' }
+                        { label: 'Desvio líquido (%)', data: dataDeviation, borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointStyle: 'rectRot', spanGaps: true, fill: false, yAxisID: 'deviation' }
                     ] },
                     options: {
                         responsive: false,
@@ -2278,7 +2278,7 @@
                         devicePixelRatio: 2,
                         scales: {
                             y: { min: 0, max: 100 },
-                            deviation: { type: 'linear', position: 'right', min: -deviationRange, max: deviationRange, title: { display: true, text: 'Desvio físico (%)' }, grid: { drawOnChartArea: false } }
+                            deviation: { type: 'linear', position: 'right', min: -deviationRange, max: deviationRange, title: { display: true, text: 'Desvio líquido (%)' }, grid: { drawOnChartArea: false } }
                         },
                         plugins: {
                             legend: { display: true, position: 'top' },
@@ -2312,7 +2312,7 @@
                                     <p class="text-2xl font-bold text-indigo-600">${currentActual.toFixed(1)}%</p>
                                 </div>
                                 <div class="border-t border-slate-200 pt-2">
-                                    <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Desvio físico</p>
+                                    <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Desvio líquido</p>
                                     <p class="text-2xl font-bold ${currentDeviation >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${currentDeviation >= 0 ? '+' : ''}${currentDeviation.toFixed(2)}%</p>
                                 </div>
                             </div>
@@ -2999,7 +2999,7 @@
                     datasets: [
                         { label: 'Planejado físico (%)', data: [], borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, fill: false, tension: 0.25 },
                         { label: 'Realizado físico (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25 },
-                        { label: 'Desvio físico (%)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointStyle: 'rectRot', spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' }
+                        { label: 'Desvio líquido (%)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointStyle: 'rectRot', spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' }
                     ]
                 },
                 options: {
@@ -3018,7 +3018,7 @@
                             position: 'right',
                             min: -10,
                             max: 10,
-                            title: { display: true, text: 'Desvio físico (%)' },
+                            title: { display: true, text: 'Desvio líquido (%)' },
                             grid: {
                                 drawOnChartArea: true,
                                 color: context => context.tick.value === 0 ? 'rgba(225, 29, 72, 0.25)' : 'transparent'
