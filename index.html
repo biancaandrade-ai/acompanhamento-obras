@@ -301,7 +301,7 @@
                 <!-- Gráfico Curva S -->
                 <div class="surface-card bg-white rounded-xl shadow-sm p-5 border border-slate-200 flex flex-col w-full">
                     <h2 class="text-lg font-bold text-slate-800 mb-2"><i class="fa-solid fa-chart-line mr-2 text-emerald-700"></i>Curva S da obra</h2>
-                    <p class="text-xs text-slate-500 mb-3">Exibe planejado e realizado, além do saldo líquido e dos atrasos/adiantamentos ponderados. O saldo líquido é realizado menos planejado; os atrasos não são ocultados pelos adiantamentos.</p>
+                    <p class="text-xs text-slate-500 mb-3">Avanço planejado e realizado em percentual físico, com o desvio entre eles em pontos percentuais.</p>
                     <div class="relative w-full h-[320px]">
                         <canvas id="sCurveChart"></canvas>
                     </div>
@@ -2215,7 +2215,7 @@
                         if (!chartDates.has(dateKey)) chartDates.set(dateKey, new Date(`${dateKey}T12:00:00`));
                 });
                 const chartPoints = [...chartDates.entries()].sort((left, right) => left[0].localeCompare(right[0]));
-                const labels = [], dataPlanned = [], dataActual = [], dataDeviation = [], dataDelay = [], dataAhead = [];
+                const labels = [], dataPlanned = [], dataActual = [], dataDeviation = [];
                 const totalWeight = filteredTasks.reduce((total, entry) => total + entry.weight, 0);
 
                 chartPoints.forEach(([dateKey, d]) => {
@@ -2240,22 +2240,6 @@
                                 : null);
                         dataActual.push(actualProg);
                         dataDeviation.push(actualProg === null ? null : actualProg - plannedProg);
-                        if (actualProg === null) {
-                            dataDelay.push(null);
-                            dataAhead.push(null);
-                        } else {
-                            const snapshotDate = hasSnapshot ? d : BASE_DATE;
-                            const grossVariance = filteredTasks.reduce((totals, entry) => {
-                                const planned = getExpectedProgress(entry.task, d);
-                                const realized = getTaskProgressStatus(entry.task, entry.group.type, snapshotDate, hasSnapshot ? d : null).realized;
-                                const weightedVariance = (realized - planned) * entry.weight;
-                                if (weightedVariance < 0) totals.delay += -weightedVariance;
-                                else totals.ahead += weightedVariance;
-                                return totals;
-                            }, { delay: 0, ahead: 0 });
-                            dataDelay.push(totalWeight > 0 ? grossVariance.delay / totalWeight : 0);
-                            dataAhead.push(totalWeight > 0 ? grossVariance.ahead / totalWeight : 0);
-                        }
                 });
                 
                 const currentPlanned = totalWeight > 0
@@ -2280,7 +2264,7 @@
                 }, { delay: 0, ahead: 0 });
                 const currentDelay = totalWeight > 0 ? currentGrossVariance.delay / totalWeight : 0;
                 const currentAhead = totalWeight > 0 ? currentGrossVariance.ahead / totalWeight : 0;
-                const deviationValues = [...dataDeviation, ...dataDelay, ...dataAhead].filter(value => value !== null).map(Math.abs);
+                const deviationValues = dataDeviation.filter(value => value !== null).map(Math.abs);
                 const deviationRange = Math.max(10, Math.min(100, Math.ceil((deviationValues.length ? Math.max(...deviationValues) : 0) * 1.25)));
                 const offscreenCanvas = document.createElement('canvas');
                 offscreenCanvas.width = 800; offscreenCanvas.height = 250;
@@ -2288,11 +2272,9 @@
                 ctx.fillStyle = 'white'; ctx.fillRect(0, 0, 800, 250);
                 new Chart(ctx, {
                     type: 'line', data: { labels: labels, datasets: [
-                        { label: 'Planejado (%)', data: dataPlanned, borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, fill: false },
-                        { label: 'Realizado (%)', data: dataActual, borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, spanGaps: true, fill: false },
-                        { label: 'Saldo líquido (p.p.)', data: dataDeviation, borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointStyle: 'rectRot', spanGaps: true, fill: false, yAxisID: 'deviation' },
-                        { label: 'Atraso ponderado (p.p.)', data: dataDelay, borderColor: '#dc2626', backgroundColor: '#dc2626', borderDash: [6, 3], borderWidth: 2, pointRadius: 2, spanGaps: true, fill: false, yAxisID: 'deviation' },
-                        { label: 'Adiantamento ponderado (p.p.)', data: dataAhead, borderColor: '#059669', backgroundColor: '#059669', borderDash: [2, 3], borderWidth: 2, pointRadius: 2, spanGaps: true, fill: false, yAxisID: 'deviation' }
+                        { label: 'Planejado físico (%)', data: dataPlanned, borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, fill: false },
+                        { label: 'Realizado físico (%)', data: dataActual, borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, spanGaps: true, fill: false },
+                        { label: 'Desvio (p.p.)', data: dataDeviation, borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointStyle: 'rectRot', spanGaps: true, fill: false, yAxisID: 'deviation' }
                     ] },
                     options: {
                         responsive: false,
@@ -2300,7 +2282,7 @@
                         devicePixelRatio: 2,
                         scales: {
                             y: { min: 0, max: 100 },
-                            deviation: { type: 'linear', position: 'right', min: -deviationRange, max: deviationRange, title: { display: true, text: 'Saldo, atraso e adiantamento (p.p.)' }, grid: { drawOnChartArea: false } }
+                            deviation: { type: 'linear', position: 'right', min: -deviationRange, max: deviationRange, title: { display: true, text: 'Desvio (p.p.)' }, grid: { drawOnChartArea: false } }
                         },
                         plugins: {
                             legend: { display: true, position: 'top' },
@@ -2999,11 +2981,9 @@
                 data: {
                     labels: [],
                     datasets: [
-                        { label: 'Planejado (%)', data: [], borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, fill: false, tension: 0.25 },
-                        { label: 'Realizado (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25 },
-                        { label: 'Saldo líquido (p.p.)', data: [], borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointStyle: 'rectRot', spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' },
-                        { label: 'Atraso ponderado (p.p.)', data: [], borderColor: '#dc2626', backgroundColor: '#dc2626', borderDash: [6, 3], borderWidth: 2, pointRadius: 2, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' },
-                        { label: 'Adiantamento ponderado (p.p.)', data: [], borderColor: '#059669', backgroundColor: '#059669', borderDash: [2, 3], borderWidth: 2, pointRadius: 2, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' }
+                        { label: 'Planejado físico (%)', data: [], borderColor: '#64748b', backgroundColor: '#64748b', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, fill: false, tension: 0.25 },
+                        { label: 'Realizado físico (%)', data: [], borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, pointRadius: 3, pointHoverRadius: 5, spanGaps: true, fill: false, tension: 0.25 },
+                        { label: 'Desvio (p.p.)', data: [], borderColor: '#e11d48', backgroundColor: '#e11d48', borderDash: [4, 3], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointStyle: 'rectRot', spanGaps: true, fill: false, tension: 0.25, yAxisID: 'deviation' }
                     ]
                 },
                 options: {
@@ -3022,7 +3002,7 @@
                             position: 'right',
                             min: -10,
                             max: 10,
-                            title: { display: true, text: 'Saldo, atraso e adiantamento (p.p.)' },
+                            title: { display: true, text: 'Desvio (p.p.)' },
                             grid: {
                                 drawOnChartArea: true,
                                 color: context => context.tick.value === 0 ? 'rgba(225, 29, 72, 0.25)' : 'transparent'
@@ -3085,8 +3065,6 @@
             const planned = [];
             const actual = [];
             const deviation = [];
-            const delay = [];
-            const ahead = [];
             const deviations = [];
             const baseDateKey = getScheduleDateKey(BASE_DATE);
 
@@ -3097,7 +3075,6 @@
                 const actualProgress = point.isSnapshot || dateKey === baseDateKey
                     ? getWeightedPercent(totals, 'realizedWeighted')
                     : null;
-                const hasActual = actualProgress !== null;
                 labels.push(point.isSnapshot
                     ? date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
                     : date.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }));
@@ -3105,16 +3082,11 @@
                 actual.push(actualProgress);
                 const currentDeviation = actualProgress === null ? null : actualProgress - plannedProgress;
                 deviation.push(currentDeviation);
-                delay.push(hasActual && totals.totalWeight > 0 ? totals.delayedWeighted / totals.totalWeight : null);
-                ahead.push(hasActual && totals.totalWeight > 0 ? totals.aheadWeighted / totals.totalWeight : null);
                 if (currentDeviation !== null) deviations.push(Math.abs(currentDeviation));
-                if (hasActual && totals.totalWeight > 0) {
-                    deviations.push(totals.delayedWeighted / totals.totalWeight, totals.aheadWeighted / totals.totalWeight);
-                }
             });
             const maxDeviation = deviations.length ? Math.max(...deviations) : 0;
             const deviationRange = Math.max(10, Math.min(100, Math.ceil(maxDeviation * 1.25)));
-            return { labels, planned, actual, deviation, delay, ahead, deviationRange };
+            return { labels, planned, actual, deviation, deviationRange };
         }
 
         function updateChart() {
@@ -3124,8 +3096,6 @@
             sCurveChart.data.datasets[0].data = curve.planned;
             sCurveChart.data.datasets[1].data = curve.actual;
             sCurveChart.data.datasets[2].data = curve.deviation;
-            sCurveChart.data.datasets[3].data = curve.delay;
-            sCurveChart.data.datasets[4].data = curve.ahead;
             sCurveChart.options.scales.deviation.min = -curve.deviationRange;
             sCurveChart.options.scales.deviation.max = curve.deviationRange;
             sCurveChart.update('none');
