@@ -1961,6 +1961,10 @@
             const modal = document.getElementById('details-modal');
             const titleEl = document.getElementById('details-modal-title');
             const listEl = document.getElementById('details-list');
+            const formatTaskDate = value => {
+                const date = parseExcelDate(value);
+                return date ? date.split('-').reverse().join('/') : '—';
+            };
             listEl.innerHTML = '';
             
             let title = '';
@@ -1995,6 +1999,7 @@
                                     <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">${item.group.name}</span>
                                     <p class="text-sm font-bold text-slate-800">${escapeHtml(item.task.name)}</p>
                                     ${renderTaskCodeTag(item.task)}
+                                    <p class="mt-1 text-[11px] text-slate-500">Início: ${formatTaskDate(item.task.start)} · Término: ${formatTaskDate(item.task.arrival || item.task.end)}</p>
                                 </div>
                                 <div class="text-right flex items-center gap-4 bg-white border border-slate-100 px-3 py-2 rounded-lg shadow-sm shrink-0">
                                     <div class="text-center pr-3 border-r border-slate-100">
