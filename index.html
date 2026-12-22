@@ -2484,26 +2484,7 @@
 
         function getTaskDurationWeights(group) {
             const tasks = Array.isArray(group.tasks) ? group.tasks : [];
-            if (!tasks.length) return [];
-            const taskWeights = tasks.map(task => {
-                const manualWeight = task.weight === undefined || task.weight === null
-                    ? null
-                    : Number(task.weight);
-                if (Number.isFinite(manualWeight) && manualWeight >= 0) {
-                    return manualWeight > 0 ? manualWeight : 0;
-                }
-                return getTaskDurationDays(task);
-            });
-            const totalTaskWeight = taskWeights.reduce((total, weight) => total + weight, 0);
-            const configuredGroupWeight = group.weight === undefined || group.weight === null
-                ? null
-                : Number(group.weight);
-            const groupWeight = Number.isFinite(configuredGroupWeight) && configuredGroupWeight >= 0
-                ? configuredGroupWeight
-                : totalTaskWeight;
-            return totalTaskWeight > 0
-                ? taskWeights.map(weight => weight * groupWeight / totalTaskWeight)
-                : taskWeights;
+            return tasks.map(task => getTaskDurationDays(task));
         }
 
         function calculateProgressTotals(data, reportDate = BASE_DATE, progressSnapshotDate = null) {
